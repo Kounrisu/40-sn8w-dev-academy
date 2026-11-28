@@ -58,6 +58,6 @@ See [project progress](docs/PROGRESS.md) and the [roadmap](docs/ROADMAP.md).
 
 ## GitHub Pages
 
-The [published academy](https://kounrisu.github.io/40-sn8w-dev-academy/) includes a [direct mock assessment link](https://kounrisu.github.io/40-sn8w-dev-academy/assessment/). GitHub Pages serves the prebuilt files on the `gh-pages` branch.
+The [published academy](https://kounrisu.github.io/40-sn8w-dev-academy/) includes a [direct mock assessment link](https://kounrisu.github.io/40-sn8w-dev-academy/assessment/). Every push to `main` builds and deploys the academy through GitHub Actions.
 
-Run `npm run build:pages` from the source branch to build the site for the repository URL. Publish the contents of `dist/sn8w-dev-academy/browser/` to the root of `gh-pages`. The build adds entry files for direct visits to labs, documentation, references, and the assessment.
+Run `npm run build:pages` to reproduce the Pages build locally. The build adds entry files for direct visits to labs, documentation, references, and the assessment.
