@@ -5,6 +5,7 @@ const output = new URL('../dist/sn8w-dev-academy/browser/', import.meta.url);
 const index = new URL('index.html', output);
 const routes = [
   'assessment',
+  'reference/coding-game-checklist',
   'reference/angular-migration',
   'reference/typescript-generics',
   ...topics.flatMap(({ id }) => ['learn/' + id, 'learn/' + id + '/lab', 'learn/' + id + '/docs']),

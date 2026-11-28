@@ -1,0 +1,219 @@
+<article class="prose">
+  <h1>Angular coding-game checklist</h1>
+  <p class="lede">
+    Use this to prepare for a senior Angular assessment. For each topic, practice predicting the
+    result, explaining why it happens, and writing a small fix. The checklist covers the academy
+    curriculum and common assessment topics.
+  </p>
+  <nav class="panel" aria-label="Checklist sections">
+    <ul>
+      <li><a routerLink="." fragment="javascript">JavaScript</a></li>
+      <li><a routerLink="." fragment="typescript">TypeScript</a></li>
+      <li><a routerLink="." fragment="rxjs">RxJS</a></li>
+      <li><a routerLink="." fragment="angular">Angular</a></li>
+      <li><a routerLink="." fragment="application">Forms, routing, and HTTP</a></li>
+      <li>
+        <a routerLink="." fragment="quality">Testing, browser fundamentals, and accessibility</a>
+      </li>
+      <li><a routerLink="." fragment="rehearsal">Timed rehearsal</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="javascript">JavaScript</h2>
+  <ul>
+    <li>
+      Trace synchronous calls, the stack, timer tasks, Promise reactions, microtasks, and
+      <code>async</code>/<code>await</code>. Predict the output when a microtask queues another
+      microtask.
+    </li>
+    <li>
+      Explain scope, closures, <code>var</code> versus <code>let</code> and <code>const</code>,
+      hoisting, the temporal dead zone, <code>this</code>, and arrow functions.
+    </li>
+    <li>
+      Trace assignment and function arguments for primitives and objects. Compare mutation, shallow
+      copies, deep copies, and immutable nested updates.
+    </li>
+    <li>
+      Use destructuring, default values, rest and spread, optional chaining, and nullish coalescing.
+      Know how <code>??</code> treats <code>0</code>, <code>false</code>, and empty strings.
+    </li>
+    <li>
+      Use <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>find</code>,
+      <code>some</code>, and <code>every</code>. Know which array methods mutate their receiver, and
+      explain object identity, prototypes, and class methods.
+    </li>
+  </ul>
+  <p>
+    <a routerLink="/learn/javascript/event-loop/lab">Event Loop lab</a> ·
+    <a routerLink="/learn/javascript/object-references/lab">Object References lab</a>
+  </p>
+
+  <h2 id="typescript">TypeScript</h2>
+  <ul>
+    <li>
+      Read structural assignment, type aliases and interfaces, literal types, unions and
+      intersections, nullable types, and the roles of <code>unknown</code>, <code>any</code>,
+      <code>never</code>, and <code>void</code>.
+    </li>
+    <li>
+      Narrow with <code>typeof</code>, <code>in</code>, <code>instanceof</code>, explicit null
+      checks, and type predicates. Use discriminated unions and an exhaustive
+      <code>never</code> branch.
+    </li>
+    <li>
+      Write a generic function with inferred type parameters and constraints. Implement
+      <code>pluck</code> with <code>keyof</code> and indexed access. Explain <code>typeof</code> in
+      a type position.
+    </li>
+    <li>
+      Combine <code>Partial</code>, <code>Pick</code>, <code>Omit</code>, <code>Required</code>,
+      <code>Readonly</code>, <code>Record</code>, <code>Extract</code>, <code>Exclude</code>,
+      <code>NonNullable</code>, <code>Parameters</code>, <code>ReturnType</code>, and
+      <code>Awaited</code>.
+    </li>
+    <li>
+      Recognize mapped and conditional types, <code>infer</code>, and distribution over unions.
+      Distinguish a type assertion from runtime validation of API data.
+    </li>
+  </ul>
+  <p>
+    <a routerLink="/learn/typescript/fundamentals/lab">TypeScript compiler lab</a> ·
+    <a routerLink="/reference/typescript-generics">Generics reference</a>
+  </p>
+
+  <h2 id="rxjs">RxJS</h2>
+  <ul>
+    <li>
+      Explain Observable, Observer, and Subscription. Compare cold and hot producers, synchronous
+      and asynchronous delivery, errors, completion, and unsubscription.
+    </li>
+    <li>
+      Predict what early and late subscribers receive from Subject, BehaviorSubject, ReplaySubject,
+      and AsyncSubject, including after completion or error.
+    </li>
+    <li>
+      Choose <code>switchMap</code> for latest-only reads, <code>mergeMap</code> for independent
+      work, <code>concatMap</code> for ordered work, and <code>exhaustMap</code> to ignore repeat
+      triggers while busy.
+    </li>
+    <li>
+      Use <code>map</code>, <code>filter</code>, <code>tap</code>, <code>debounceTime</code>, and
+      <code>distinctUntilChanged</code>. Compare <code>combineLatest</code>, <code>forkJoin</code>,
+      and <code>zip</code>.
+    </li>
+    <li>
+      Place <code>catchError</code> deliberately. Explain when <code>finalize</code> runs, how
+      <code>share</code> and <code>shareReplay</code> affect subscriptions, and where
+      <code>takeUntilDestroyed</code> belongs in a higher-order pipeline.
+    </li>
+    <li>
+      Read a marble diagram, predict cancellation and output ordering, and build a search flow that
+      recovers after a failed request.
+    </li>
+  </ul>
+  <p>
+    <a routerLink="/learn/rxjs/subjects/lab">Subjects lab</a> ·
+    <a routerLink="/learn/rxjs/higher-order-mapping/lab">HTTP mapping lab</a>
+  </p>
+
+  <h2 id="angular">Angular components, reactivity, and dependency injection</h2>
+  <ul>
+    <li>
+      Read standalone component imports, templates, interpolation, property and event bindings,
+      input and output APIs, and signal queries. Know when to use a component, directive, pipe, or
+      content projection.
+    </li>
+    <li>
+      Use <code>&#64;if</code>, <code>&#64;for</code> with a stable track key,
+      <code>&#64;switch</code>, and <code>&#64;defer</code>. Explain how a stable identity preserves
+      list views.
+    </li>
+    <li>
+      Trace <code>signal</code>, <code>set</code>, <code>update</code>, lazy and memoized
+      <code>computed</code>, dynamic dependencies, default equality, <code>untracked</code>, and
+      effect cleanup.
+    </li>
+    <li>
+      Explain what schedules a check and what makes an OnPush view eligible. Trace input identity,
+      local events, template-read signals, <code>AsyncPipe</code>, <code>markForCheck</code>, and
+      <code>detectChanges</code>.
+    </li>
+    <li>
+      Choose signals for synchronous state and RxJS for streams and cancellation. Explain
+      <code>toSignal</code>, <code>toObservable</code>, and how to migrate a callback that relies on
+      Zone.js.
+    </li>
+    <li>
+      Resolve tokens from root, route, and element injectors. Compare <code>providers</code> and
+      <code>viewProviders</code>, resolution modifiers, <code>InjectionToken</code>,
+      <code>useValue</code>, <code>useClass</code>, <code>useExisting</code>,
+      <code>useFactory</code>, and multi-providers.
+    </li>
+    <li>
+      Trace initial and subsequent <code>ngOnChanges</code>, <code>ngOnInit</code>, content and view
+      hooks, render callbacks, and teardown with <code>DestroyRef</code> or
+      <code>ngOnDestroy</code>.
+    </li>
+  </ul>
+  <p>
+    <a routerLink="/learn/angular/signals/lab">Signals lab</a> ·
+    <a routerLink="/learn/angular/change-detection/lab">OnPush lab</a> ·
+    <a routerLink="/learn/angular/dependency-injection-lifecycle/lab">DI and lifecycle lab</a> ·
+    <a routerLink="/reference/angular-migration">Angular migration notes</a>
+  </p>
+
+  <h2 id="application">Forms, routing, and HTTP</h2>
+  <ul>
+    <li>
+      Build a typed reactive form with <code>FormControl</code>, <code>FormGroup</code>, and
+      <code>FormArray</code>. Explain validators, touched and dirty states,
+      <code>setValue</code> versus <code>patchValue</code>, and <code>value</code> versus
+      <code>getRawValue</code>.
+    </li>
+    <li>
+      Read route parameters and query parameters. Explain redirects, route matching, guards,
+      resolvers, nested routes, lazy loading, and route-level providers.
+    </li>
+    <li>
+      Use a typed <code>HttpClient</code> request, handle loading, empty and error states, and
+      understand interceptors, cold requests, cancellation, and retries. Distinguish client
+      cancellation from server rollback.
+    </li>
+  </ul>
+
+  <h2 id="quality">Testing, browser fundamentals, and accessibility</h2>
+  <ul>
+    <li>
+      Write a focused unit test for pure logic and an Angular TestBed test for rendered behavior.
+      Mock HTTP and dependencies, test success and failure, and distinguish unit, integration, and
+      end-to-end coverage.
+    </li>
+    <li>
+      Use Vitest or Jest for assertions and controlled timers, RxJS marble tests for stream timing,
+      and Playwright for keyboard navigation and user-visible outcomes.
+    </li>
+    <li>
+      Recognize semantic HTML, accessible names, labels, keyboard focus, Flexbox, Grid, and layout
+      overflow. Know what automated accessibility checks can cover and what needs manual review.
+    </li>
+    <li>
+      Explain same-origin policy and CORS, CSP, and safe rendering of untrusted values. Know why
+      frontend route guards cannot enforce server authorization.
+    </li>
+  </ul>
+
+  <h2 id="rehearsal">Timed rehearsal</h2>
+  <ol>
+    <li>Start with output prediction and short fixes. Trace the code before running a lab.</li>
+    <li>
+      Practice edge cases such as zero, an empty collection, a late subscriber, an HTTP failure, a
+      missing union branch, or a component destroyed during work.
+    </li>
+    <li>
+      Run the full 39-question mock under your chosen time limit. Use the score report to revisit
+      weak topics and repeat the relevant drills.
+    </li>
+  </ol>
+  <a class="button primary" routerLink="/assessment">Open timed mock assessment</a>
+</article>

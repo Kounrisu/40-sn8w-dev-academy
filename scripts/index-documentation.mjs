@@ -2,6 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const pages = [
+  [
+    'assessment-reference/checklist.html',
+    '/reference/coding-game-checklist',
+    'Coding-game checklist',
+  ],
   ['event-loop/documentation.html', '/learn/javascript/event-loop/docs', 'JavaScript Event Loop'],
   [
     'object-references/documentation.html',

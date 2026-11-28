@@ -22,6 +22,8 @@
 - Angular Dependency Injection and Lifecycle lab with root and local providers, typed tokens, and live hook tracing. Includes searchable documentation and practice.
 - Mock assessment with 39 original questions, an absolute timer, local resume, topic scores, corrections, and revision links.
 
+- Searchable coding-game checklist linked from the assessment and sidebar.
+
 ## Limits and next priorities
 
 - The simulation illustrates one script and one timer task source. Real browser scheduling can include multiple task queues and extra checkpoints.

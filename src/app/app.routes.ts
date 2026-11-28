@@ -166,6 +166,11 @@ export const routes: Routes = [
     loadComponent: () => import('./assessment/exam').then((m) => m.Exam),
   },
   {
+    path: 'reference/coding-game-checklist',
+    title: 'Coding-game checklist | SN8W Dev Academy',
+    loadComponent: () => import('./assessment-reference/checklist').then((m) => m.Checklist),
+  },
+  {
     path: 'reference/angular-migration',
     title: 'Angular 15 to 22 | SN8W Dev Academy',
     loadComponent: () => import('./assessment-reference/angular').then((m) => m.AngularMigration),
