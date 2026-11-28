@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { eventLoop, objectReferences, rxjsMapping, rxjsSubjects } from './topics';
+import { angularSignals, eventLoop, objectReferences, rxjsMapping, rxjsSubjects } from './topics';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', loadComponent: () => import('./home').then((m) => m.Home) },
@@ -73,6 +73,24 @@ export const routes: Routes = [
         path: 'docs',
         title: 'RxJS Mapping Documentation | SN8W Dev Academy',
         loadComponent: () => import('./rxjs-mapping/documentation').then((m) => m.Documentation),
+      },
+    ],
+  },
+  {
+    path: 'learn/' + angularSignals.id,
+    data: { topicId: angularSignals.id },
+    loadComponent: () => import('./shared/topic').then((m) => m.Topic),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'lab' },
+      {
+        path: 'lab',
+        title: 'Angular Signals Lab | SN8W Dev Academy',
+        loadComponent: () => import('./angular-signals/lab').then((m) => m.Lab),
+      },
+      {
+        path: 'docs',
+        title: 'Angular Signals Documentation | SN8W Dev Academy',
+        loadComponent: () => import('./angular-signals/documentation').then((m) => m.Documentation),
       },
     ],
   },

@@ -64,7 +64,7 @@ test('supports mobile navigation, search, themes, and automated accessibility ch
   await page.setViewportSize({ width: 375, height: 760 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('searchbox').fill('signals');
+  await page.getByRole('searchbox').fill('zzzz-no-topic');
   await expect(page.getByText('No matching topics.')).toBeVisible();
   await page.getByRole('searchbox').fill('timer');
   await page.getByRole('link', { name: 'Event Loop', exact: true }).click();

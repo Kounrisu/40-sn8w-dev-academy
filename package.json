@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "docs:index": "node scripts/index-documentation.mjs",
+    "docs:check": "node scripts/index-documentation.mjs --check"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

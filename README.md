@@ -1,6 +1,6 @@
 # SN8W Dev Academy
 
-SN8W Dev Academy pairs interactive software engineering labs with technical documentation and practice questions. The catalogue covers the JavaScript event loop, object references and immutability, RxJS Observables and Subjects, and RxJS higher-order mapping.
+SN8W Dev Academy pairs interactive software engineering labs with technical documentation and practice questions. The catalogue covers the JavaScript event loop, object references and immutability, RxJS Observables and Subjects, RxJS higher-order mapping, and Angular Signals.
 
 ## Run locally
 
@@ -26,8 +26,11 @@ If the repository is already cloned, run `git pull --ff-only origin main` from t
 
 ## Assessment resources
 
+Use the sidebar search to find labs and jump to matching documentation sections across the academy.
+
 - [RxJS HTTP Request Lab](http://localhost:4200/learn/rxjs/higher-order-mapping/lab) and [operator decision guide and drills](http://localhost:4200/learn/rxjs/higher-order-mapping/docs)
 - [RxJS Subjects lab](http://localhost:4200/learn/rxjs/subjects/lab) and [RxJS documentation and coding-game drills](http://localhost:4200/learn/rxjs/subjects/docs)
+- [Angular Signals lab](http://localhost:4200/learn/angular/signals/lab) and [Signals documentation and drills](http://localhost:4200/learn/angular/signals/docs)
 - [Angular 15 → 22 migration reference](http://localhost:4200/reference/angular-migration)
 - [TypeScript generics reference](http://localhost:4200/reference/typescript-generics)
 
@@ -37,6 +40,7 @@ If the repository is already cloned, run `git pull --ff-only origin main` from t
 npm run build
 npm run lint
 npm run format:check
+npm run docs:check
 npm test -- --watch=false
 npx playwright install chromium
 npm run e2e

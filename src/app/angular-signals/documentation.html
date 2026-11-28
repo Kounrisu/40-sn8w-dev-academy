@@ -1,0 +1,184 @@
+<div class="docs-layout">
+  <nav class="panel toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a [href]="path + '#writable'">Writable signals and equality</a></li>
+      <li><a [href]="path + '#computed'">Computed cache and dependencies</a></li>
+      <li><a [href]="path + '#effects'">Effects and cleanup</a></li>
+      <li><a [href]="path + '#rendering'">OnPush, zoneless, and RxJS</a></li>
+      <li><a [href]="path + '#drills'">Coding-game drills</a></li>
+      <li><a [href]="path + '#references'">References</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h2>Documentation</h2>
+    <p>
+      Predict what a read tracks, what a write invalidates, what recalculates on demand, and what
+      Angular schedules. Use the lab to test each prediction against real Angular signals.
+    </p>
+
+    <h3 id="writable">Writable signals and equality</h3>
+    <p>
+      <code>signal(0)</code> produces a <code>WritableSignal&lt;number&gt;</code>. Call
+      <code>count()</code> to read, <code>count.set(3)</code> to replace the value, or
+      <code>count.update(n =&gt; n + 1)</code> to derive the next value from the current one. A
+      private writable signal can expose an <code>asReadonly()</code> view. That prevents callers
+      from using the write methods and does not freeze the underlying object.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Immutable signal update"
+    ><code>const cart = signal(&#123; quantity: 1, product: &#123; id: 7 &#125; &#125;);
+const total = computed(() =&gt; cart().quantity * 5);
+
+cart.update(previous =&gt; (&#123; ...previous, quantity: previous.quantity + 1 &#125;));</code></pre>
+    <p>
+      Default equality is <code>Object.is</code>. Reusing a mutated object can suppress
+      invalidation. Copy each changed ancestor and preserve unchanged branches. A custom equality
+      function can suppress writes or downstream updates on both writable and computed signals.
+      Choose an equality rule that matches what consumers need to observe, especially for nested
+      data.
+    </p>
+
+    <h3 id="computed">Computed cache and dynamic dependencies</h3>
+    <pre
+      tabindex="0"
+      aria-label="Conditional computed example"
+    ><code>const chooseLeft = signal(true);
+const left = signal(2);
+const right = signal(10);
+const total = computed(() =&gt; (chooseLeft() ? left() : right()) * 2);
+
+total();                  // 4; tracks chooseLeft and left
+right.set(20);
+total();                  // 4; cached
+chooseLeft.set(false);
+total();                  // 40; tracks chooseLeft and right
+left.set(9);
+total();                  // 40; cached</code></pre>
+    <p>
+      A computed derives read-only state. It calculates at its first read, memoizes the result, and
+      reevaluates when it must serve a read with changed dependencies. Invalidation and evaluation
+      are separate events. A template or an effect can be the consumer that triggers the read.
+    </p>
+    <p>
+      The reactive graph tracks synchronous getter calls made in a consumer’s execution. A
+      conditional branch can add or remove dependencies each time it runs. A read outside a reactive
+      context simply returns the current value. <code>untracked(diagnostic)</code> samples that
+      signal without adding it to the current consumer’s dependencies. Prefer intentional untracked
+      reads for logging or incidental context. An untracked value that affects a required derivation
+      can leave the output stale.
+    </p>
+    <p>
+      After an <code>await</code>, the continuation runs outside the original synchronous tracking
+      context. Capture the signal inputs before starting asynchronous work. For cancellation and
+      sequencing, use RxJS or an Angular resource with an explicit lifecycle.
+    </p>
+
+    <h3 id="effects">Effects and cleanup</h3>
+    <p>
+      <code>effect()</code> synchronizes reactive state with an external side effect such as a
+      chart, telemetry, browser storage, or a connection. Prefer <code>computed</code> for state
+      derived from other signals. Effects run initially and react to the dependencies they read.
+      They can run after multiple writes have already happened, so avoid using an effect as an audit
+      trail of every individual write.
+    </p>
+    <pre tabindex="0" aria-label="Effect connection cleanup"><code>constructor() &#123;
+  effect(onCleanup =&gt; &#123;
+    const room = this.roomId();
+    const connection = untracked(() =&gt; this.chat.connect(room));
+    onCleanup(() =&gt; connection.close());
+  &#125;);
+&#125;</code></pre>
+    <p>
+      Call <code>effect()</code> in an injection context, such as a constructor, or pass an
+      injector. Angular invokes cleanup before a rerun and when the effect is destroyed. Component
+      effects execute during Angular synchronization. Root effects run as microtasks. For DOM
+      integration that must happen after rendering, consider <code>afterRenderEffect</code> and its
+      render phases.
+    </p>
+
+    <h3 id="rendering">OnPush, zoneless, and RxJS</h3>
+    <p>
+      When an OnPush template reads a signal, Angular tracks that view. A change to a tracked signal
+      marks the view and can notify zoneless change detection. An external callback can update a
+      template-read signal or use <code>markForCheck()</code> for a plain field. Keep those
+      rendering notifications separate from the question of which state values changed.
+    </p>
+    <p>
+      Use signals for synchronous state and derived snapshots. Use RxJS when modeling emissions over
+      time, cancellation, retry, or concurrent work. <code>toSignal()</code> subscribes immediately
+      and exposes the latest value. Configure an initial value or handle <code>undefined</code>. Use
+      <code>requireSync</code> only for a source that emits synchronously on subscription. Convert
+      once and reuse the result to avoid repeated subscriptions. <code>toObservable()</code> exposes
+      a signal as a stream and can coalesce rapid writes after stabilization.
+    </p>
+
+    <h3 id="drills">Coding-game drills</h3>
+    <details class="panel timeline">
+      <summary>Predict evaluations after an inactive write</summary>
+      <p>
+        Reset the lab. Read the computed, increment right, read again, select right, and read a
+        third time. Predict the values and evaluation count first.
+      </p>
+      <p>
+        <strong>Answer</strong> Reads give 4, 4, and 22. The middle read uses the cache. The branch
+        change rewires dependencies on the third read, so there are two evaluations.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Fix the stale total after nested mutation</summary>
+      <p>
+        A cart has nested shipping data. An update mutates <code>cart().shipping.cost</code> and
+        sets the original cart reference. Rewrite the update.
+      </p>
+      <pre
+        tabindex="0"
+        aria-label="Nested signal update solution"
+      ><code>cart.update(old =&gt; (&#123;
+  ...old,
+  shipping: &#123; ...old.shipping, cost: 15 &#125;,
+&#125;));</code></pre>
+      <p>
+        Both the changed branch and the outer cart get new identities. Unchanged branches can stay
+        shared.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Replace an effect that copies derived state</summary>
+      <p>
+        Rewrite <code>effect(() =&gt; filtered.set(items().filter(matches)))</code> when
+        <code>filtered</code> should always reflect its inputs.
+      </p>
+      <p>
+        <strong>Answer</strong> Use <code>computed(() =&gt; items().filter(matches))</code>. Ensure
+        the predicate reads any signal filters synchronously in the derivation. Consumers then read
+        a derived value without scheduling a second write.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Audit an effect that reconnects too often</summary>
+      <p>
+        A connection effect reads <code>roomId()</code> and logs <code>counter()</code>. Only
+        changing rooms should reconnect. Explain the fix and cleanup.
+      </p>
+      <p>
+        <strong>Answer</strong> Track the room ID and sample <code>untracked(counter)</code> for
+        diagnostics. Register cleanup to close the connection before switching rooms or on
+        destruction.
+      </p>
+    </details>
+
+    <h3 id="references">References</h3>
+    <ul>
+      <li><a href="https://angular.dev/guide/signals">Angular Signals guide</a></li>
+      <li><a href="https://angular.dev/api/core/effect">Angular effect API and scheduling</a></li>
+      <li><a href="https://angular.dev/guide/zoneless">Angular zoneless guide</a></li>
+      <li><a href="https://angular.dev/ecosystem/rxjs-interop">Signal and RxJS interop</a></li>
+    </ul>
+    <div class="actions">
+      <a class="button primary" routerLink="../lab">Open Signals Lab</a>
+      <a class="button" routerLink="/reference/angular-migration">Angular migration guide</a>
+    </div>
+  </article>
+</div>

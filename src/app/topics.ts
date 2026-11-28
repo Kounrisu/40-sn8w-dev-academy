@@ -30,4 +30,11 @@ export const rxjsMapping = {
   description:
     'Compare how switchMap, mergeMap, concatMap, and exhaustMap handle overlapping HTTP requests.',
 };
-export const topics = [eventLoop, objectReferences, rxjsSubjects, rxjsMapping];
+export const angularSignals = {
+  id: 'angular/signals',
+  category: 'Angular',
+  title: 'Signals',
+  heading: 'Angular Signals',
+  description: 'Inspect writable signals, lazy computed values, effects, and dynamic dependencies.',
+};
+export const topics = [eventLoop, objectReferences, rxjsSubjects, rxjsMapping, angularSignals];

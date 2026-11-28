@@ -1,0 +1,123 @@
+<section aria-labelledby="signals-lab">
+  <h2 id="signals-lab">Interactive Signals lab</h2>
+  <p>
+    Update the inputs, then read the computed value. The graph shows the dependencies from its last
+    evaluation. Enable the effect to make it a live consumer of the computed.
+  </p>
+  <div class="panel">
+    <div class="signal-inputs">
+      <section aria-labelledby="left-title">
+        <h3 id="left-title"><code>left()</code> = {{ demo().left() }}</h3>
+        <button type="button" (click)="increment('left')">Increment left</button>
+      </section>
+      <section aria-labelledby="right-title">
+        <h3 id="right-title"><code>right()</code> = {{ demo().right() }}</h3>
+        <button type="button" (click)="increment('right')">Increment right</button>
+      </section>
+      <section aria-labelledby="diagnostic-title">
+        <h3 id="diagnostic-title"><code>diagnostic()</code> = {{ demo().diagnostic() }}</h3>
+        <button type="button" (click)="incrementDiagnostic()">Increment diagnostic</button>
+      </section>
+    </div>
+    <div class="actions signal-controls" role="group" aria-label="Branch selection">
+      <button
+        type="button"
+        [attr.aria-pressed]="demo().branch() === 'left'"
+        (click)="choose('left')"
+      >
+        Select left
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="demo().branch() === 'right'"
+        (click)="choose('right')"
+      >
+        Select right
+      </button>
+    </div>
+    <div class="actions signal-controls">
+      <button type="button" class="primary" (click)="read()">Read computed</button>
+      <button type="button" (click)="writeSame()">Set selected value to itself</button>
+      <button type="button" (click)="toggleEffect()">
+        {{ watching() ? 'Disable effect' : 'Enable effect' }}
+      </button>
+      <button type="button" (click)="reset()">Reset</button>
+    </div>
+  </div>
+
+  <div class="signal-grid">
+    <section class="panel" aria-labelledby="dependency-title">
+      <h3 id="dependency-title">Computed dependency graph</h3>
+      <div role="status" class="metrics">
+        <p><strong>Evaluations</strong> {{ snapshot().evaluations }}</p>
+        @if (snapshot().lastRead; as last) {
+          <p><strong>Last evaluated result</strong> {{ last.value }}</p>
+          <p><strong>Diagnostic sampled during that evaluation</strong> {{ last.diagnostic }}</p>
+        } @else {
+          <p>The computed has not been read yet.</p>
+        }
+      </div>
+      @if (snapshot().lastRead; as last) {
+        <ul class="dependencies">
+          <li><code>branch()</code> <span>Tracked</span></li>
+          <li>
+            <code>left()</code> <span>{{ last.branch === 'left' ? 'Tracked' : 'Inactive' }}</span>
+          </li>
+          <li>
+            <code>right()</code> <span>{{ last.branch === 'right' ? 'Tracked' : 'Inactive' }}</span>
+          </li>
+          <li><code>diagnostic()</code> <span>Untracked</span></li>
+        </ul>
+      }
+    </section>
+    <section class="panel" aria-labelledby="effect-title">
+      <h3 id="effect-title">Effect and action log</h3>
+      <p><strong>Effect runs</strong> {{ effectRuns() }}</p>
+      @if (history().length) {
+        <ol aria-label="Recent actions, newest first">
+          @for (item of history(); track item.id) {
+            <li>{{ item.message }}</li>
+          }
+        </ol>
+      } @else {
+        <p>No recorded actions.</p>
+      }
+    </section>
+  </div>
+
+  <section class="panel signal-example" aria-labelledby="example-title">
+    <h3 id="example-title">Computed and effect code</h3>
+    <pre
+      tabindex="0"
+      aria-label="Signal dependency example"
+    ><code>const result = computed(() =&gt; &#123;
+  const selected = branch();
+  const value = (selected === 'left' ? left() : right()) * 2;
+  const sample = untracked(diagnostic);
+  // The lab records the sampled diagnostic for display.
+  return value;
+&#125;);
+
+effect(onCleanup =&gt; &#123;
+  if (!watching()) return;
+  const value = result();
+  untracked(() =&gt; log(value));
+  onCleanup(() =&gt; cleanup(value));
+&#125;);</code></pre>
+  </section>
+  <section class="panel signal-example" aria-labelledby="equality-title">
+    <h3 id="equality-title">Object identity and immutable updates</h3>
+    <p>
+      The computed total is quantity × 5. Compare reusing a mutated object with returning a new
+      object from <code>update()</code>.
+    </p>
+    <div class="actions">
+      <button type="button" (click)="updateBasket(false)">Mutate and set same object</button>
+      <button type="button" (click)="updateBasket(true)">Update with a new object</button>
+    </div>
+    <p class="basket" role="status">
+      Quantity {{ demo().basket().quantity }} · Computed total {{ basketTotal() }}
+    </p>
+  </section>
+</section>
+<app-practice [questions]="questions" (mastered)="mastered()" />

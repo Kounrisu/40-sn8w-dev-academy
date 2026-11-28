@@ -29,14 +29,40 @@
 </header>
 <div class="shell">
   <aside id="sidebar" class="sidebar" [class.open]="menuOpen()">
-    <label for="topic-search">Search topics</label>
+    <label for="topic-search">Search labs and documentation</label>
     <input
       id="topic-search"
       type="search"
-      placeholder="Search catalogue"
+      placeholder="Search the academy"
       [value]="query()"
       (input)="query.set($any($event.target).value)"
     />
+    @if (query().trim()) {
+      <section class="doc-search" aria-labelledby="doc-search-title">
+        <h2 id="doc-search-title">Documentation results</h2>
+        <p class="muted" role="status">
+          @if (docsResults().length) {
+            Showing {{ docsResults().length }} matching sections.
+          } @else {
+            No matching documentation.
+          }
+        </p>
+        <ul>
+          @for (result of docsResults(); track result.path + '#' + result.anchor) {
+            <li>
+              <a
+                class="nav-link"
+                [routerLink]="result.path"
+                [fragment]="result.anchor || undefined"
+              >
+                <small>{{ result.page }}</small>
+                <span>{{ result.title }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
     <nav aria-label="Learning navigation">
       <a
         class="nav-link"
