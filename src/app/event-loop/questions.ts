@@ -1,4 +1,4 @@
-import { Question } from './practice';
+import { Question } from '../shared/practice';
 
 export const questions: readonly Question[] = [
   {

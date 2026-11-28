@@ -1,0 +1,155 @@
+<div class="docs-layout">
+  <nav class="panel toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a [href]="path + '#identity'">Identity and mutation</a></li>
+      <li><a [href]="path + '#copying'">Shallow and deep copies</a></li>
+      <li><a [href]="path + '#immutable-updates'">Immutable updates</a></li>
+      <li><a [href]="path + '#angular'">In Angular</a></li>
+      <li><a [href]="path + '#review'">Interview review</a></li>
+      <li><a [href]="path + '#references'">References</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h2>Documentation</h2>
+    <p>
+      Learn to predict which bindings observe a mutation, choose a copy strategy, and update nested
+      state while preserving previous values.
+    </p>
+
+    <h3 id="identity">Identity and mutation</h3>
+    <p>
+      Objects have identity. For objects, <code>a === b</code> is true when both values refer to the
+      same object. Two ordinary object literals with the same properties create separate objects.
+      Assignment and function arguments copy values. When that value refers to an object, both
+      bindings can access the object.
+    </p>
+    <p>
+      Mutating a property changes the object. Reassigning a variable changes which value that
+      variable holds. A <code>const</code> binding prevents reassignment and still allows writes to
+      mutable properties.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Shared reference example"
+    ><code>const original = {{ '{' }} count: 1 {{ '}' }};
+const alias = original;
+alias.count = 4;
+console.log(alias === original, original.count); // true, 4</code></pre>
+    <ol class="flow panel" aria-label="Follow a shared reference">
+      <li><code>original</code> points to object #1.</li>
+      <li>Assignment makes <code>alias</code> point to object #1.</li>
+      <li>Both bindings now read the updated count from object #1.</li>
+    </ol>
+
+    <h3 id="copying">Shallow and deep copies</h3>
+    <p>
+      Object spread copies own enumerable string and symbol properties into a new object. It reads
+      each property value, so getters can run. Nested objects retain their identity. Spread also
+      creates ordinary data properties and leaves the original prototype and property descriptors
+      behind. Array spread similarly gives a new array whose object elements are shared.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Shallow and deep copy example"
+    ><code>const original = {{ '{' }} details: {{ '{' }} level: 1 {{ '}' }} {{ '}' }};
+const shallow = {{ '{' }} ...original {{ '}' }};
+const deep = structuredClone(original);
+shallow.details.level = 4;
+console.log(original.details.level); // 4
+console.log(deep.details.level);     // 1</code></pre>
+    <p>
+      <code>structuredClone(value)</code> recursively clones supported values including plain
+      objects, arrays, Date, Map and Set. It preserves cycles and shared references within the
+      cloned graph. Custom class prototypes and property descriptors are generally lost. An
+      unsupported value such as a function or DOM element raises <code>DataCloneError</code>.
+    </p>
+    <p>
+      A JSON round trip is appropriate when the desired result is specifically the JSON
+      representation. It turns dates into strings, omits some values such as
+      <code>undefined</code> object properties, and fails on cycles.
+    </p>
+
+    <h3 id="immutable-updates">Immutable updates</h3>
+    <p>
+      Copy the changed object and each ancestor on its path. Reuse unchanged branches when all
+      callers treat them as immutable. This approach is called structural sharing.
+    </p>
+    <pre tabindex="0" aria-label="Immutable update example"><code>const result = {{ '{' }}
+  ...original,
+  details: {{ '{' }} ...original.details, level: 3 {{ '}' }},
+{{ '}' }};
+console.log(original.details === result.details); // false</code></pre>
+    <p>
+      A common mistake is to shallow-copy the root and then assign to a property of a shared child.
+      <code>Object.freeze()</code> also operates on the object passed to it. Nested objects remain
+      mutable unless frozen separately. TypeScript <code>readonly</code> restricts writes at compile
+      time. Combine ownership rules and immutable update APIs when a state snapshot must remain
+      stable.
+    </p>
+    <p>
+      Cloning a graph traverses and allocates its supported contents. Updating one path typically
+      allocates fewer objects and preserves more identities for memoization.
+    </p>
+
+    <h3 id="angular">In Angular</h3>
+    <p>
+      Angular signals use <code>Object.is</code> equality by default. Updating a signal with the
+      same mutated object reference can leave dependent computations without a change notification.
+      Return a new object and copy the changed branch to preserve the previous value.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Angular signal update example"
+    ><code>profile.update(value =&gt; ({{ '{' }}
+  ...value,
+  details: {{ '{' }} ...value.details, level: 3 {{ '}' }},
+{{ '}' }}));</code></pre>
+    <p>
+      When passing an object to an OnPush component, a mutation through a shared reference can leave
+      the input identity unchanged. A new input reference helps Angular detect that input change.
+      Events and signal notifications can also trigger checks.
+    </p>
+
+    <h3 id="review">Interview review</h3>
+    <dl>
+      <dt>Is an object passed by reference to a function?</dt>
+      <dd>
+        The reference value is passed by value. Mutating through it can affect the caller’s object.
+        Reassigning the parameter leaves the caller’s binding unchanged.
+      </dd>
+      <dt>When should you deep clone?</dt>
+      <dd>
+        When you need an independent graph of compatible data, such as a working snapshot that will
+        be mutated independently.
+      </dd>
+      <dt>What does an immutable nested update preserve?</dt>
+      <dd>The previous value, plus the identities of unchanged branches.</dd>
+    </dl>
+    <p>
+      <strong>Takeaway</strong> Compare identity at every relevant depth. A new root tells you
+      little about whether its children are shared.
+    </p>
+
+    <h3 id="references">References</h3>
+    <ul>
+      <li>
+        <a href="https://tc39.es/ecma262/#sec-copydataproperties"
+          >ECMAScript object spread copy semantics</a
+        >
+      </li>
+      <li><a href="https://tc39.es/ecma262/#sec-isstrictlyequal">ECMAScript strict equality</a></li>
+      <li>
+        <a href="https://html.spec.whatwg.org/multipage/structured-data.html#structured-cloning"
+          >HTML Standard structured cloning</a
+        >
+      </li>
+      <li>
+        <a href="https://angular.dev/guide/signals#signal-equality-functions"
+          >Angular signal equality</a
+        >
+      </li>
+    </ul>
+    <a class="button primary" routerLink="../lab">Open Interactive Lab</a>
+  </article>
+</div>

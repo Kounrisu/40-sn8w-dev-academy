@@ -5,7 +5,11 @@ const lab = '/learn/javascript/event-loop/lab';
 
 test('steps through both scenarios and verifies live console output', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Start lab' }).click();
+  await page
+    .getByRole('article')
+    .filter({ has: page.getByRole('heading', { name: 'Event Loop', exact: true }) })
+    .getByRole('link', { name: 'Start lab' })
+    .click();
   await expect(page).toHaveURL(lab);
   await page.getByRole('button', { name: 'Next step' }).click();
   await expect(page.getByText('Step 2 of', { exact: false })).toBeVisible();

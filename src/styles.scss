@@ -492,3 +492,8 @@ pre {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.topic-pagination {
+  margin-top: 2rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}

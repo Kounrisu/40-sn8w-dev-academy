@@ -1,0 +1,163 @@
+<section aria-labelledby="lab-title">
+  <h2 id="lab-title">Interactive Lab</h2>
+  <p>
+    Choose an operation and step through the JavaScript. Matching object IDs mean two references
+    point to the same object. The lab derives each graph from built-in JavaScript operations.
+  </p>
+
+  <div class="panel lab-controls">
+    <div class="actions">
+      <label
+        >Scenario
+        <select
+          #scenarioSelect
+          [value]="scenario()"
+          (change)="selectScenario(scenarioSelect.value)"
+        >
+          @for (option of scenarios; track option.id) {
+            <option [value]="option.id">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+      <label
+        >New level
+        <select #levelSelect [value]="level()" (change)="setLevel(+levelSelect.value)">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </label>
+      <label
+        >Playback speed
+        <select #speedSelect [value]="speed()" (change)="setSpeed(+speedSelect.value)">
+          <option value="0.5">0.5×</option>
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions playback" role="group" aria-label="Playback controls">
+      <button type="button" class="primary" (click)="playing() ? pause() : play()">
+        {{ playing() ? 'Pause' : 'Play' }}
+      </button>
+      <button type="button" (click)="seek(position() - 1)" [disabled]="position() === 0">
+        Previous step
+      </button>
+      <button type="button" (click)="seek(position() + 1)" [disabled]="position() === lastIndex()">
+        Next step
+      </button>
+      <button type="button" (click)="seek(0)">Reset</button>
+    </div>
+    <div class="step-note" role="status">
+      <strong
+        >Step {{ position() + 1 }} of {{ lastIndex() + 1
+        }}{{ step().line ? ' · Line ' + step().line : '' }}</strong
+      >
+      <p>{{ step().explanation }}</p>
+    </div>
+  </div>
+
+  <section class="panel example" aria-labelledby="source-title">
+    <h3 id="source-title">Example code</h3>
+    <ol class="code-lines" tabindex="0" aria-label="Example code by line">
+      @for (line of trace().code; track $index) {
+        <li
+          [class.current]="step().line === $index + 1"
+          [attr.aria-current]="step().line === $index + 1 ? 'step' : null"
+        >
+          <code>{{ line }}</code>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="panel graph" aria-labelledby="graph-title">
+    <h3 id="graph-title">Object graph</h3>
+    @if (step().variables.length) {
+      <h4>Variables</h4>
+      <ul class="bindings">
+        @for (binding of step().variables; track binding.name) {
+          <li>
+            <code>{{ binding.name }}</code><span aria-hidden="true"> → </span
+            ><span class="sr-only"> points to </span
+            ><strong class="identity">Object {{ binding.target }}</strong>
+          </li>
+        }
+      </ul>
+      <h4>Objects in memory</h4>
+      <div class="objects">
+        @for (object of step().objects; track object.id) {
+          <section class="object" [class.root-object]="rootIds().has(object.id)">
+            <h5 class="identity">Object {{ object.id }}</h5>
+            <dl>
+              @for (property of object.properties; track property.name) {
+                <dt>
+                  <code>{{ property.name }}</code>
+                </dt>
+                <dd>
+                  @if (property.target; as target) {
+                    <span aria-hidden="true">→ </span><span class="sr-only">points to </span
+                    ><strong class="identity">Object {{ target }}</strong>
+                  } @else {
+                    <code>{{ property.value }}</code>
+                  }
+                </dd>
+              }
+            </dl>
+          </section>
+        }
+      </div>
+    } @else {
+      <p>No objects yet. Select Next step to create the original profile.</p>
+    }
+  </section>
+
+  <section class="panel output" aria-labelledby="output-title">
+    <h3 id="output-title">Console output</h3>
+    @if (step().comparison; as comparison) {
+      <dl class="comparisons">
+        <dt><code>original === result</code></dt>
+        <dd>
+          <code>{{ comparison.root }}</code>
+        </dd>
+        <dt><code>original.details === result.details</code></dt>
+        <dd>
+          <code>{{ comparison.details }}</code>
+        </dd>
+        <dt><code>original.preferences === result.preferences</code></dt>
+        <dd>
+          <code>{{ comparison.preferences }}</code>
+        </dd>
+        <dt><code>original.details.level</code></dt>
+        <dd>
+          <code>{{ comparison.originalLevel }}</code>
+        </dd>
+        <dt><code>result.details.level</code></dt>
+        <dd>
+          <code>{{ comparison.resultLevel }}</code>
+        </dd>
+      </dl>
+    } @else {
+      <p>Comparison results appear once the <code>result</code> variable exists.</p>
+    }
+  </section>
+
+  <details class="panel timeline">
+    <summary>Execution timeline</summary>
+    <ol>
+      @for (entry of trace().steps; track $index) {
+        <li>
+          <button
+            type="button"
+            (click)="seek($index)"
+            [attr.aria-current]="$index === position() ? 'step' : null"
+          >
+            {{ entry.line ? 'Line ' + entry.line : 'Start' }} · {{ entry.explanation }}
+          </button>
+        </li>
+      }
+    </ol>
+  </details>
+</section>
+
+<app-practice [questions]="questions" (mastered)="recordPractice()" />

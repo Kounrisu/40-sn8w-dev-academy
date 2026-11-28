@@ -3,7 +3,7 @@ import { Subscription, timer } from 'rxjs';
 import { Progress } from '../progress';
 import { eventLoop } from '../topics';
 import { runBrowserExample } from './examples';
-import { Practice } from './practice';
+import { Practice } from '../shared/practice';
 import { questions } from './questions';
 import { eventLoopTrace, Scenario } from './trace';
 
