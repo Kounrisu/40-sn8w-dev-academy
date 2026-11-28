@@ -1,0 +1,39 @@
+[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.example-picker {
+  display: block;
+  margin-top: 0.75rem;
+}
+.example-picker select {
+  display: block;
+  margin-top: 0.35rem;
+}
+.code-panel,
+.prediction,
+.lab-progress {
+  margin-top: 0.8rem;
+}
+.prediction {
+  margin-inline: 0;
+}
+.prediction legend {
+  font-weight: 750;
+  padding-inline: 0.35rem;
+}
+.result p {
+  margin-top: 0.6rem;
+  margin-bottom: 0;
+}
+.result li,
+.result-type {
+  overflow-wrap: anywhere;
+}
+.result-type {
+  display: block;
+  padding: 0.4rem 0.55rem;
+  margin-top: 0.25rem;
+  background: var(--accent-bg);
+  border-radius: 0.4rem;
+}

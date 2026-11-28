@@ -25,6 +25,11 @@ const pages = [
     'Angular Change Detection and OnPush',
   ],
   [
+    'typescript-fundamentals/documentation.html',
+    '/learn/typescript/fundamentals/docs',
+    'TypeScript Fundamentals',
+  ],
+  [
     'assessment-reference/angular.html',
     '/reference/angular-migration',
     'Angular 15 → 22 migration',

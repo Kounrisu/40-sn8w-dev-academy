@@ -45,6 +45,13 @@ export const angularChangeDetection = {
   description:
     'Compare Eager (legacy Default) and OnPush with input identity, events, signals, AsyncPipe, and markForCheck.',
 };
+export const typescriptFundamentals = {
+  id: 'typescript/fundamentals',
+  category: 'TypeScript',
+  title: 'Fundamentals',
+  heading: 'TypeScript Fundamentals',
+  description: 'Predict compiler output for generics, narrowing, and utility types.',
+};
 export const topics = [
   eventLoop,
   objectReferences,
@@ -52,4 +59,5 @@ export const topics = [
   rxjsMapping,
   angularSignals,
   angularChangeDetection,
+  typescriptFundamentals,
 ];

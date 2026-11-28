@@ -17,12 +17,14 @@
 
 - Angular Change Detection lab comparing live Eager and OnPush views, input identity, local events, and asynchronous notifications via signals, AsyncPipe, and markForCheck. Includes indexed documentation, six questions, and coding-game drills.
 
+- TypeScript Fundamentals lab with ten compiler-verified examples, six questions, searchable documentation, and coding-game drills.
+
 ## Limits and next priorities
 
 - The simulation illustrates one script and one timer task source. Real browser scheduling can include multiple task queues and extra checkpoints.
 - The dashboard records completion and practice mastery. Detailed answer history, category statistics and mock examinations are future work.
-- Next module in the roadmap is TypeScript fundamentals.
+- Next module in the roadmap is Angular dependency injection and lifecycle.
 
 ## Verification
 
-The production build, ESLint, Prettier, 22 Vitest tests and 13 Chromium Playwright tests pass. The browser suite checks both log orders, all four object reference scenarios, native RxJS replay, termination, and virtual HTTP request behavior, Signals evaluation and effect cleanup, actual Eager and OnPush refreshes, documentation search and heading focus, assessment navigation, keyboard stepping, practice feedback, progress persistence, and mobile layout and axe results in both themes.
+The production build, ESLint, Prettier, 31 Vitest tests and 15 Chromium Playwright tests pass. The browser suite checks both log orders, all four object reference scenarios, native RxJS replay, termination, and virtual HTTP request behavior, Signals evaluation and effect cleanup, actual Eager and OnPush refreshes, TypeScript compiler examples and prediction flow, documentation search and heading focus, assessment navigation, keyboard stepping, practice feedback, progress persistence, and mobile layout and axe results in both themes.

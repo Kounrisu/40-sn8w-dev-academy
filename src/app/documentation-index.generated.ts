@@ -302,6 +302,62 @@ export const documentationIndex = [
     "text": "Angular component strategies Skipping component subtrees Zoneless Angular AsyncPipe API and ChangeDetectorRef API Open Change Detection Lab Angular migration guide"
   },
   {
+    "page": "TypeScript Fundamentals",
+    "path": "/learn/typescript/fundamentals/docs",
+    "anchor": "",
+    "title": "Overview",
+    "text": "Documentation Use this module to predict what the compiler infers, find where a union narrows, and derive one type from another. The lab lets you check those predictions against TypeScript’s actual diagnostics."
+  },
+  {
+    "page": "TypeScript Fundamentals",
+    "path": "/learn/typescript/fundamentals/docs",
+    "anchor": "types",
+    "title": "Structural types and unions",
+    "text": "TypeScript generally compares object types by their members. Two differently named types with compatible shapes can be assignable. Both type and interface can describe object shapes. A type alias can also name a union, tuple, or primitive, while an interface participates in declaration merging. A | B accepts a value from either alternative. You can use only operations valid for the current possibilities until a guard narrows the value. For object types, A & B requires both sets of members. Incompatible requirements can produce types that are impossible to inhabit. unknown Accepts any input and requires narrowing before property access or calls. any Opts out of checking where it propagates. Prefer unknown for untrusted inputs. never Represents no possible value, such as the remaining union after every case has been handled. void Indicates that callers should ignore a function’s result. It is useful for callbacks whose return values are unused."
+  },
+  {
+    "page": "TypeScript Fundamentals",
+    "path": "/learn/typescript/fundamentals/docs",
+    "anchor": "generics",
+    "title": "Generic inference and constraints",
+    "text": "Use a type parameter to preserve a relationship between types. In identity<T>(value: T): T, the caller’s type flows from the argument to the result. The compiler usually infers type parameters from arguments and context. The generic implementation must work for every permitted T. function get<T extends object, K extends keyof T>(value: T, key: K): T[K] { return value[key]; } const user = { id: 7, name: 'Ada' }; get(user, 'name'); // string get(user, 'age'); // TS2345 keyof T describes the key union. T[K] gets the property value type for K. typeof in a type position obtains the type of a value. These tools also work together in keyof typeof settings. A constraint allows the implementation to use known members while keeping caller-specific information. A default type parameter provides a fallback when inference and explicit arguments leave it unspecified."
+  },
+  {
+    "page": "TypeScript Fundamentals",
+    "path": "/learn/typescript/fundamentals/docs",
+    "anchor": "narrowing",
+    "title": "Narrowing and exhaustiveness",
+    "text": "Control-flow analysis narrows the observed type at a program location. Use typeof for primitives, Array.isArray for arrays, in for property presence, and instanceof for appropriate runtime classes. Optional properties can appear on either side of an in check. For strings or numbers, a truthiness check also excludes empty strings and zero. Use explicit checks when they are valid values. type Reply = | { kind: 'ok'; value: number } | { kind: 'error'; message: string }; function assertNever(value: never): never { throw new Error(String(value)); } function render(reply: Reply): string { switch (reply.kind) { case 'ok': return String(reply.value); case 'error': return reply.message; default: return assertNever(reply); } } A shared literal field such as kind discriminates a union. When a new variant reaches the default branch, passing it to a never parameter fails. A user-defined guard like (value: unknown): value is User tells TypeScript what a successful check proves. An incorrect predicate compiles and can still cause a runtime bug. Validate every property your claim relies on."
+  },
+  {
+    "page": "TypeScript Fundamentals",
+    "path": "/learn/typescript/fundamentals/docs",
+    "anchor": "utilities",
+    "title": "Utility types and mapped types",
+    "text": "Partial<T> and Required<T> Make top-level properties optional or required. They do not recursively transform nested values. Readonly<T> Disallows top-level writes through that type. Runtime objects can still be mutable. Pick<T, K>, Omit<T, K>, and Record<K, V> Select properties, remove properties, or build a mapping from keys to a shared value type. Exclude<T, U>, Extract<T, U>, and NonNullable<T> Filter union members by assignability, or remove null and undefined. Parameters<F>, ReturnType<F>, and Awaited<T> Derive argument tuples, function output, or the resolved type of promise-like values. type User = { id: number; name: string; email: string }; type UserPatch = Partial<Pick<User, 'name' | 'email'>>; type ById = Record<number, User>; type Payload = Awaited<ReturnType<typeof loadUser>>; type Optional<T> = { [K in keyof T]?: T[K] }; A mapped type iterates keys and can transform each property. A conditional type such as T extends PromiseLike<infer U> ? U : T performs a type-level test and extracts a matching type. Prefer the built-in Awaited when you need the compiler’s recursive unwrapping behavior. A naked type parameter in a conditional can distribute over a union."
+  },
+  {
+    "page": "TypeScript Fundamentals",
+    "path": "/learn/typescript/fundamentals/docs",
+    "anchor": "angular",
+    "title": "Angular and runtime validation",
+    "text": "Types are erased during compilation. http.get<User>() gives the compiler an expected response type. It does not inspect the payload. When the shape is uncertain, receive unknown and validate it at the boundary, then expose a typed Observable or signal. Type assertions and non-null assertions supply no runtime checks. readonly user$ = this.http.get<unknown>('/api/user').pipe( map(payload => { if (!isUser(payload)) throw new Error('Invalid user response'); return payload; }) ); readonly selection = signal<User | null>(null); Excess-property checks help catch wrong fields in fresh object literals. They do not make every object type exact. If a PATCH endpoint must reject extra keys, enforce the permitted keys when parsing the runtime payload."
+  },
+  {
+    "page": "TypeScript Fundamentals",
+    "path": "/learn/typescript/fundamentals/docs",
+    "anchor": "drills",
+    "title": "Coding-game drills",
+    "text": "Implement a typed pluck Accept a readonly array and a legal key. Preserve the exact property type in the returned array. function pluck<T, K extends keyof T>(items: readonly T[], key: K): T[K][] { return items.map(item => item[key]); } Keep zero during narrowing Explain what goes wrong if a pagination offset of zero enters if (offset) and propose a guard. Answer Zero is falsy. Use offset !== undefined for an optional number. If the input is unknown, use typeof offset === 'number' and validate additional domain rules. Add a loading variant without missing a view state Add a pending reply to the union above, leaving the switch unchanged. Predict the failure before trying the lab. Answer The remaining type is the pending variant, which cannot be passed to assertNever. Add a pending case and render the loading state. Build an editable patch and an async result type Select the two editable keys, make them optional, and derive the type of the resolved value from an existing async save function. Answer Use Partial<Pick<User, 'name' | 'email'>> and Awaited<ReturnType<typeof save>>. Validate incoming patch data at runtime."
+  },
+  {
+    "page": "TypeScript Fundamentals",
+    "path": "/learn/typescript/fundamentals/docs",
+    "anchor": "references",
+    "title": "References",
+    "text": "TypeScript generics Narrowing and control flow Utility types Conditional types Open TypeScript Lab Generics assessment reference"
+  },
+  {
     "page": "Angular 15 → 22 migration",
     "path": "/reference/angular-migration",
     "anchor": "",

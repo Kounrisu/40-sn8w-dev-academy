@@ -6,4 +6,6 @@ Keep the lab model deterministic and independent of Angular. Verify its expected
 
 Run npm run docs:index after editing study pages, and register new documentation pages in scripts/index-documentation.mjs. Run npm run docs:check to verify the committed search index.
 
+After editing scripts/typescript-lab-cases.mjs or upgrading TypeScript, run npm run typescript:examples to regenerate the lab results. Run npm run typescript:check to verify that the compiler reproduces the committed output.
+
 Before committing a completed module, run the production build, ESLint, Prettier, Vitest, and Playwright. Update docs/PROGRESS.md with verified results and any limitations. Do not commit personal assessment information or credentials.

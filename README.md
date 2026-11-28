@@ -1,6 +1,6 @@
 # SN8W Dev Academy
 
-SN8W Dev Academy pairs interactive software engineering labs with technical documentation and practice questions. The catalogue covers the JavaScript event loop, object references and immutability, RxJS Observables and Subjects, RxJS higher-order mapping, Angular Signals, and Angular Change Detection and OnPush.
+SN8W Dev Academy pairs interactive software engineering labs with technical documentation and practice questions. The catalogue covers the JavaScript event loop, object references and immutability, RxJS Observables and Subjects, RxJS higher-order mapping, Angular Signals, Angular Change Detection and OnPush, and TypeScript fundamentals.
 
 ## Run locally
 
@@ -33,6 +33,7 @@ Use the sidebar search to find labs and jump to matching documentation sections 
 - [Angular Signals lab](http://localhost:4200/learn/angular/signals/lab) and [Signals documentation and drills](http://localhost:4200/learn/angular/signals/docs)
 - [Angular Change Detection lab](http://localhost:4200/learn/angular/change-detection/lab) and [OnPush documentation and drills](http://localhost:4200/learn/angular/change-detection/docs)
 - [Angular 15 → 22 migration reference](http://localhost:4200/reference/angular-migration)
+- [TypeScript Fundamentals lab](http://localhost:4200/learn/typescript/fundamentals/lab) and [TypeScript documentation and coding-game drills](http://localhost:4200/learn/typescript/fundamentals/docs)
 - [TypeScript generics reference](http://localhost:4200/reference/typescript-generics)
 
 ## Verify changes
@@ -42,6 +43,7 @@ npm run build
 npm run lint
 npm run format:check
 npm run docs:check
+npm run typescript:check
 npm test -- --watch=false
 npx playwright install chromium
 npm run e2e

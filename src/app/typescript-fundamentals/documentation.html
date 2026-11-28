@@ -1,0 +1,258 @@
+<div class="docs-layout">
+  <nav class="panel toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a [href]="path + '#types'">Structural types and unions</a></li>
+      <li><a [href]="path + '#generics'">Generic inference and constraints</a></li>
+      <li><a [href]="path + '#narrowing'">Narrowing and exhaustiveness</a></li>
+      <li><a [href]="path + '#utilities'">Utility types</a></li>
+      <li><a [href]="path + '#angular'">Angular and runtime validation</a></li>
+      <li><a [href]="path + '#drills'">Coding-game drills</a></li>
+      <li><a [href]="path + '#references'">References</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h2>Documentation</h2>
+    <p>
+      Use this module to predict what the compiler infers, find where a union narrows, and derive
+      one type from another. The lab lets you check those predictions against TypeScript’s actual
+      diagnostics.
+    </p>
+
+    <h3 id="types">Structural types and unions</h3>
+    <p>
+      TypeScript generally compares object types by their members. Two differently named types with
+      compatible shapes can be assignable. Both <code>type</code> and <code>interface</code> can
+      describe object shapes. A type alias can also name a union, tuple, or primitive, while an
+      interface participates in declaration merging.
+    </p>
+    <p>
+      <code>A | B</code> accepts a value from either alternative. You can use only operations valid
+      for the current possibilities until a guard narrows the value. For object types,
+      <code>A &amp; B</code> requires both sets of members. Incompatible requirements can produce
+      types that are impossible to inhabit.
+    </p>
+    <dl>
+      <dt><code>unknown</code></dt>
+      <dd>Accepts any input and requires narrowing before property access or calls.</dd>
+      <dt><code>any</code></dt>
+      <dd>Opts out of checking where it propagates. Prefer unknown for untrusted inputs.</dd>
+      <dt><code>never</code></dt>
+      <dd>
+        Represents no possible value, such as the remaining union after every case has been handled.
+      </dd>
+      <dt><code>void</code></dt>
+      <dd>
+        Indicates that callers should ignore a function’s result. It is useful for callbacks whose
+        return values are unused.
+      </dd>
+    </dl>
+
+    <h3 id="generics">Generic inference and constraints</h3>
+    <p>
+      Use a type parameter to preserve a relationship between types. In
+      <code>identity&lt;T&gt;(value: T): T</code>, the caller’s type flows from the argument to the
+      result. The compiler usually infers type parameters from arguments and context. The generic
+      implementation must work for every permitted T.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Generic key and indexed access"
+    ><code>function get&lt;T extends object, K extends keyof T&gt;(value: T, key: K): T[K] &#123;
+  return value[key];
+&#125;
+
+const user = &#123; id: 7, name: 'Ada' &#125;;
+get(user, 'name'); // string
+get(user, 'age');  // TS2345</code></pre>
+    <p>
+      <code>keyof T</code> describes the key union. <code>T[K]</code> gets the property value type
+      for K. <code>typeof</code> in a type position obtains the type of a value. These tools also
+      work together in <code>keyof typeof settings</code>. A constraint allows the implementation to
+      use known members while keeping caller-specific information. A default type parameter provides
+      a fallback when inference and explicit arguments leave it unspecified.
+    </p>
+
+    <h3 id="narrowing">Narrowing and exhaustiveness</h3>
+    <p>
+      Control-flow analysis narrows the observed type at a program location. Use
+      <code>typeof</code> for primitives, <code>Array.isArray</code> for arrays, <code>in</code> for
+      property presence, and <code>instanceof</code> for appropriate runtime classes. Optional
+      properties can appear on either side of an <code>in</code> check. For strings or numbers, a
+      truthiness check also excludes empty strings and zero. Use explicit checks when they are valid
+      values.
+    </p>
+    <pre tabindex="0" aria-label="Exhaustive discriminated union"><code>type Reply =
+  | &#123; kind: 'ok'; value: number &#125;
+  | &#123; kind: 'error'; message: string &#125;;
+
+function assertNever(value: never): never &#123;
+  throw new Error(String(value));
+&#125;
+
+function render(reply: Reply): string &#123;
+  switch (reply.kind) &#123;
+    case 'ok': return String(reply.value);
+    case 'error': return reply.message;
+    default: return assertNever(reply);
+  &#125;
+&#125;</code></pre>
+    <p>
+      A shared literal field such as <code>kind</code> discriminates a union. When a new variant
+      reaches the default branch, passing it to a <code>never</code> parameter fails. A user-defined
+      guard like <code>(value: unknown): value is User</code> tells TypeScript what a successful
+      check proves. An incorrect predicate compiles and can still cause a runtime bug. Validate
+      every property your claim relies on.
+    </p>
+
+    <h3 id="utilities">Utility types and mapped types</h3>
+    <dl>
+      <dt><code>Partial&lt;T&gt;</code> and <code>Required&lt;T&gt;</code></dt>
+      <dd>
+        Make top-level properties optional or required. They do not recursively transform nested
+        values.
+      </dd>
+      <dt><code>Readonly&lt;T&gt;</code></dt>
+      <dd>Disallows top-level writes through that type. Runtime objects can still be mutable.</dd>
+      <dt>
+        <code>Pick&lt;T, K&gt;</code>, <code>Omit&lt;T, K&gt;</code>, and
+        <code>Record&lt;K, V&gt;</code>
+      </dt>
+      <dd>
+        Select properties, remove properties, or build a mapping from keys to a shared value type.
+      </dd>
+      <dt>
+        <code>Exclude&lt;T, U&gt;</code>, <code>Extract&lt;T, U&gt;</code>, and
+        <code>NonNullable&lt;T&gt;</code>
+      </dt>
+      <dd>
+        Filter union members by assignability, or remove <code>null</code> and
+        <code>undefined</code>.
+      </dd>
+      <dt>
+        <code>Parameters&lt;F&gt;</code>, <code>ReturnType&lt;F&gt;</code>, and
+        <code>Awaited&lt;T&gt;</code>
+      </dt>
+      <dd>Derive argument tuples, function output, or the resolved type of promise-like values.</dd>
+    </dl>
+    <pre
+      tabindex="0"
+      aria-label="Patch and async payload types"
+    ><code>type User = &#123; id: number; name: string; email: string &#125;;
+type UserPatch = Partial&lt;Pick&lt;User, 'name' | 'email'&gt;&gt;;
+type ById = Record&lt;number, User&gt;;
+type Payload = Awaited&lt;ReturnType&lt;typeof loadUser&gt;&gt;;
+
+type Optional&lt;T&gt; = &#123; [K in keyof T]?: T[K] &#125;;</code></pre>
+    <p>
+      A mapped type iterates keys and can transform each property. A conditional type such as
+      <code>T extends PromiseLike&lt;infer U&gt; ? U : T</code> performs a type-level test and
+      extracts a matching type. Prefer the built-in <code>Awaited</code> when you need the
+      compiler’s recursive unwrapping behavior. A naked type parameter in a conditional can
+      distribute over a union.
+    </p>
+
+    <h3 id="angular">Angular and runtime validation</h3>
+    <p>
+      Types are erased during compilation. <code>http.get&lt;User&gt;()</code> gives the compiler an
+      expected response type. It does not inspect the payload. When the shape is uncertain, receive
+      <code>unknown</code> and validate it at the boundary, then expose a typed Observable or
+      signal. Type assertions and non-null assertions supply no runtime checks.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Angular HTTP runtime validation"
+    ><code>readonly user$ = this.http.get&lt;unknown&gt;('/api/user').pipe(
+  map(payload =&gt; &#123;
+    if (!isUser(payload)) throw new Error('Invalid user response');
+    return payload;
+  &#125;)
+);
+
+readonly selection = signal&lt;User | null&gt;(null);</code></pre>
+    <p>
+      Excess-property checks help catch wrong fields in fresh object literals. They do not make
+      every object type exact. If a PATCH endpoint must reject extra keys, enforce the permitted
+      keys when parsing the runtime payload.
+    </p>
+
+    <h3 id="drills">Coding-game drills</h3>
+    <details class="panel timeline">
+      <summary>Implement a typed pluck</summary>
+      <p>
+        Accept a readonly array and a legal key. Preserve the exact property type in the returned
+        array.
+      </p>
+      <pre
+        tabindex="0"
+        aria-label="Typed pluck solution"
+      ><code>function pluck&lt;T, K extends keyof T&gt;(items: readonly T[], key: K): T[K][] &#123;
+  return items.map(item =&gt; item[key]);
+&#125;</code></pre>
+    </details>
+    <details class="panel timeline">
+      <summary>Keep zero during narrowing</summary>
+      <p>
+        Explain what goes wrong if a pagination offset of zero enters <code>if (offset)</code> and
+        propose a guard.
+      </p>
+      <p>
+        <strong>Answer</strong> Zero is falsy. Use <code>offset !== undefined</code> for an optional
+        number. If the input is unknown, use <code>typeof offset === 'number'</code> and validate
+        additional domain rules.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Add a loading variant without missing a view state</summary>
+      <p>
+        Add a pending reply to the union above, leaving the switch unchanged. Predict the failure
+        before trying the lab.
+      </p>
+      <p>
+        <strong>Answer</strong> The remaining type is the pending variant, which cannot be passed to
+        <code>assertNever</code>. Add a pending case and render the loading state.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Build an editable patch and an async result type</summary>
+      <p>
+        Select the two editable keys, make them optional, and derive the type of the resolved value
+        from an existing async save function.
+      </p>
+      <p>
+        <strong>Answer</strong> Use
+        <code>Partial&lt;Pick&lt;User, 'name' | 'email'&gt;&gt;</code> and
+        <code>Awaited&lt;ReturnType&lt;typeof save&gt;&gt;</code>. Validate incoming patch data at
+        runtime.
+      </p>
+    </details>
+
+    <h3 id="references">References</h3>
+    <ul>
+      <li>
+        <a href="https://www.typescriptlang.org/docs/handbook/2/generics.html"
+          >TypeScript generics</a
+        >
+      </li>
+      <li>
+        <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+          >Narrowing and control flow</a
+        >
+      </li>
+      <li>
+        <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html">Utility types</a>
+      </li>
+      <li>
+        <a href="https://www.typescriptlang.org/docs/handbook/2/conditional-types.html"
+          >Conditional types</a
+        >
+      </li>
+    </ul>
+    <div class="actions">
+      <a class="button primary" routerLink="../lab">Open TypeScript Lab</a>
+      <a class="button" routerLink="/reference/typescript-generics"
+        >Generics assessment reference</a
+      >
+    </div>
+  </article>
+</div>

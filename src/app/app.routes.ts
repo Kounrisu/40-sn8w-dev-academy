@@ -6,6 +6,7 @@ import {
   objectReferences,
   rxjsMapping,
   rxjsSubjects,
+  typescriptFundamentals,
 } from './topics';
 
 export const routes: Routes = [
@@ -117,6 +118,25 @@ export const routes: Routes = [
         title: 'Angular Change Detection Documentation | SN8W Dev Academy',
         loadComponent: () =>
           import('./angular-change-detection/documentation').then((m) => m.Documentation),
+      },
+    ],
+  },
+  {
+    path: 'learn/' + typescriptFundamentals.id,
+    data: { topicId: typescriptFundamentals.id },
+    loadComponent: () => import('./shared/topic').then((m) => m.Topic),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'lab' },
+      {
+        path: 'lab',
+        title: 'TypeScript Fundamentals Lab | SN8W Dev Academy',
+        loadComponent: () => import('./typescript-fundamentals/lab').then((m) => m.Lab),
+      },
+      {
+        path: 'docs',
+        title: 'TypeScript Fundamentals Documentation | SN8W Dev Academy',
+        loadComponent: () =>
+          import('./typescript-fundamentals/documentation').then((m) => m.Documentation),
       },
     ],
   },

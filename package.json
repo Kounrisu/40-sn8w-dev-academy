@@ -12,7 +12,9 @@
     "format:check": "prettier --check .",
     "e2e": "playwright test",
     "docs:index": "node scripts/index-documentation.mjs",
-    "docs:check": "node scripts/index-documentation.mjs --check"
+    "docs:check": "node scripts/index-documentation.mjs --check",
+    "typescript:examples": "node scripts/compile-typescript-lab.mjs",
+    "typescript:check": "node scripts/compile-typescript-lab.mjs --check"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
