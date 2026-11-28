@@ -8,8 +8,6 @@ import { objectReferences } from '../topics';
   templateUrl: './documentation.html',
 })
 export class Documentation {
-  protected readonly path = '/learn/' + objectReferences.id + '/docs';
-
   constructor() {
     inject(Progress).record(objectReferences.id, 'docs');
   }

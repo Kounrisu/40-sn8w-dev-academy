@@ -5,8 +5,6 @@ import { angularSignals } from '../topics';
 
 @Component({ imports: [RouterLink], templateUrl: './documentation.html' })
 export class Documentation {
-  protected readonly path = '/learn/' + angularSignals.id + '/docs';
-
   constructor() {
     inject(Progress).record(angularSignals.id, 'docs');
   }

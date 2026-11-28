@@ -5,7 +5,6 @@ import { rxjsSubjects } from '../topics';
 
 @Component({ imports: [RouterLink], templateUrl: './documentation.html' })
 export class Documentation {
-  protected readonly path = '/learn/' + rxjsSubjects.id + '/docs';
   constructor() {
     inject(Progress).record(rxjsSubjects.id, 'docs');
   }

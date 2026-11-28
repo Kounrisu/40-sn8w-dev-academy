@@ -9,7 +9,6 @@ import { angularDiLifecycle } from '../topics';
   styles: '.prose { overflow-wrap: anywhere; }',
 })
 export class Documentation {
-  protected readonly path = '/learn/' + angularDiLifecycle.id + '/docs';
   constructor() {
     inject(Progress).record(angularDiLifecycle.id, 'docs');
   }
