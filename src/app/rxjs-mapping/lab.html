@@ -1,0 +1,179 @@
+<section aria-labelledby="http-lab">
+  <h2 id="http-lab">Interactive HTTP request lab</h2>
+  <p>
+    All four operators see the same triggers. The lab runs real RxJS operators with virtual time and
+    simulated HTTP responses. Response delay starts when a request is actually subscribed to.
+  </p>
+  <div class="panel lab-controls">
+    <div class="actions" role="group" aria-label="Request presets">
+      @for (preset of presets; track preset.name) {
+        <button type="button" (click)="load(preset.requests)">{{ preset.name }}</button>
+      }
+    </div>
+    <div class="requests">
+      @for (request of requests(); track request.id) {
+        <fieldset>
+          <legend>Request {{ request.id }}</legend>
+          <label
+            >Arrival (ms)
+            <input
+              #arrival
+              type="number"
+              min="0"
+              max="5000"
+              step="1"
+              required
+              [value]="request.arrival"
+              (change)="updateTime(request.id, 'arrival', arrival)"
+            />
+          </label>
+          <label
+            >Response delay (ms)
+            <input
+              #delay
+              type="number"
+              min="1"
+              max="5000"
+              step="1"
+              required
+              [value]="request.delay"
+              (change)="updateTime(request.id, 'delay', delay)"
+            />
+          </label>
+          <label class="checkbox"
+            ><input
+              #fail
+              type="checkbox"
+              [checked]="request.fail"
+              (change)="update(request.id, { fail: fail.checked })"
+            />
+            Return HTTP 500</label
+          >
+        </fieldset>
+      }
+    </div>
+    <div class="actions">
+      <label
+        >mergeMap concurrency
+        <select #limit [value]="concurrency()" (change)="seek(0); concurrency.set(+limit.value)">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </label>
+      <label
+        >Error handling
+        <select
+          #errors
+          [value]="recover() ? 'inner' : 'outer'"
+          (change)="seek(0); recover.set(errors.value === 'inner')"
+        >
+          <option value="inner">Catch inside each request</option>
+          <option value="outer">Let the chain error</option>
+        </select>
+      </label>
+      <label
+        >Playback speed
+        <select #speedSelect [value]="speed()" (change)="speed.set(+speedSelect.value); pause()">
+          <option value="0.5">0.5×</option>
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions playback" role="group" aria-label="Playback controls">
+      <button type="button" class="primary" (click)="playing() ? pause() : play()">
+        {{ playing() ? 'Pause' : 'Play' }}
+      </button>
+      <button type="button" (click)="seek(position() - 1)" [disabled]="position() === 0">
+        Previous step
+      </button>
+      <button
+        type="button"
+        (click)="seek(position() + 1)"
+        [disabled]="position() >= trace().times.length"
+      >
+        Next step
+      </button>
+      <button type="button" (click)="seek(0)">Reset playback</button>
+    </div>
+    <div class="step-note" role="status">
+      <strong
+        >Step {{ position() }} of {{ trace().times.length }} ·
+        {{ time() === undefined ? 'Before first trigger' : time() + ' ms' }}</strong
+      >
+    </div>
+    <details class="timeline">
+      <summary>Jump to an event time</summary>
+      <ol>
+        @for (event of trace().times; track event) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-current]="position() === $index + 1 ? 'step' : null"
+              (click)="seek($index + 1)"
+            >
+              {{ event }} ms
+            </button>
+          </li>
+        }
+      </ol>
+    </details>
+  </div>
+  <p class="timeline-key">
+    Bars show time spent in flight on a shared 0–{{ trace().end }} ms scale. Request labels and
+    times give the same information in text.
+  </p>
+  <div class="lanes">
+    @for (lane of lanes(); track lane.name) {
+      <section class="panel lane" [attr.aria-label]="lane.name">
+        <h3>{{ lane.name }}</h3>
+        <p class="muted">{{ lane.note }} · {{ lane.stream }}</p>
+        <ul class="request-list">
+          @for (request of lane.requests; track request.id) {
+            <li>
+              <div class="request-label">
+                <strong>{{ request.id }}</strong><span>{{ request.status }}</span>
+              </div>
+              <p class="muted">
+                Trigger {{ request.arrival }} ms
+                @if (request.start !== undefined) {
+                  · Started {{ request.start }} ms
+                }
+                @if (request.end !== undefined) {
+                  · Ended {{ request.end }} ms
+                }
+              </p>
+              <div class="track" aria-hidden="true">
+                @if (request.start !== undefined) {
+                  <span
+                    [class.cancelled]="request.status === 'Cancelled'"
+                    [class.failed]="request.status === 'Failed'"
+                    [style.left.%]="(request.start / trace().end) * 100"
+                    [style.width.%]="
+                      (((request.end ?? time() ?? request.start) - request.start) / trace().end) *
+                      100
+                    "
+                  ></span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        <h4>Responses in delivery order</h4>
+        @if (lane.output.length) {
+          <ol class="responses">
+            @for (response of lane.output; track response.id) {
+              <li>
+                <strong>{{ response.id }}</strong> at {{ response.time }} ms
+              </li>
+            }
+          </ol>
+        } @else {
+          <p>No responses yet.</p>
+        }
+      </section>
+    }
+  </div>
+</section>
+<app-practice [questions]="questions" (mastered)="mastered()" />

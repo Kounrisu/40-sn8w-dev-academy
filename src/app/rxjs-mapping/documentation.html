@@ -1,0 +1,224 @@
+<div class="docs-layout">
+  <nav class="panel toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a [href]="path + '#decision'">Operator decisions</a></li>
+      <li><a [href]="path + '#trace'">Worked timeline</a></li>
+      <li><a [href]="path + '#angular'">Angular HTTP patterns</a></li>
+      <li><a [href]="path + '#lifecycle'">Errors and teardown</a></li>
+      <li><a [href]="path + '#drills'">Coding-game drills</a></li>
+      <li><a [href]="path + '#references'">References</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h2>Documentation</h2>
+    <p>
+      Use this module to predict which inner subscriptions start, which values are delivered, and
+      when the result completes or errors. Choose the operator by deciding what an incoming trigger
+      should do while work is in flight.
+    </p>
+    <h3 id="decision">Operator decisions</h3>
+    <p>
+      Mapping triggers with <code>map(id =&gt; http.get(...))</code> produces an
+      <code>Observable&lt;Observable&lt;T&gt;&gt;</code>. The higher-order mapping operators
+      subscribe to inner streams and expose an <code>Observable&lt;T&gt;</code>. Their policies
+      differ when a trigger arrives before an inner completes.
+    </p>
+    <dl>
+      <dt>switchMap · Replace</dt>
+      <dd>
+        Unsubscribe from the old inner, then subscribe to the new one. Use when a newer search term,
+        route ID, or filter makes the prior request stale. Previously delivered results stay
+        delivered.
+      </dd>
+      <dt>mergeMap · Run concurrently</dt>
+      <dd>
+        Subscribe to multiple inners. Every trigger can run and response order follows the inner
+        emissions. The default concurrency is unbounded. A limit queues excess triggers until a slot
+        is free.
+      </dd>
+      <dt>concatMap · Queue</dt>
+      <dd>
+        Subscribe to one inner at a time and start waiting triggers in order. It is equivalent to
+        <code>mergeMap(project, 1)</code>. If the producer outpaces the queue, pending work can
+        accumulate. An inner that never completes blocks the queue.
+      </dd>
+      <dt>exhaustMap · Ignore</dt>
+      <dd>
+        Keep the active inner and ignore triggers that arrive while it is active. Ignored triggers
+        are never replayed. Once the inner completes, the next new trigger can start a request.
+      </dd>
+    </dl>
+
+    <h3 id="trace">Worked timeline</h3>
+    <p>
+      The overlap preset triggers A at 0 ms, B at 100 ms, and C at 200 ms. Response delays are 500,
+      150, and 100 ms. Delays start at subscription, which can be later than the trigger.
+    </p>
+    <ul>
+      <li><code>switchMap</code> cancels A at 100 ms and B at 200 ms. C returns at 300 ms.</li>
+      <li>
+        <code>mergeMap</code> with three slots returns B at 250 ms, C at 300 ms, and A at 500 ms.
+      </li>
+      <li><code>concatMap</code> returns A at 500 ms, B at 650 ms, and C at 750 ms.</li>
+      <li><code>exhaustMap</code> returns only A at 500 ms. B and C arrive while it is active.</li>
+    </ul>
+    <p>
+      The lab closes the outer stream after the last trigger and shows the remaining work draining.
+      If events share a timestamp, the lab processes triggers before responses, and equal-time
+      triggers follow editor order. Real streams depend on actual callback order. Fix the ordering
+      explicitly when writing timing-sensitive tests.
+    </p>
+
+    <h3 id="angular">Angular HTTP patterns</h3>
+    <pre
+      tabindex="0"
+      aria-label="Typeahead with switchMap"
+    ><code>readonly results$ = this.query.valueChanges.pipe(
+  map(term =&gt; term.trim()),
+  debounceTime(250),
+  distinctUntilChanged(),
+  switchMap(term =&gt; term
+    ? this.http.get&lt;Product[]&gt;('/api/products', &#123; params: &#123; q: term &#125; &#125;)
+        .pipe(catchError(() =&gt; of([])))
+    : of([])
+  )
+);</code></pre>
+    <p>
+      Use a non-nullable control for this example. Bind once with <code>AsyncPipe</code> or convert
+      once with <code>toSignal</code>. An HTTP Observable is cold, so independent subscriptions can
+      send duplicate requests. Unsubscribing aborts an in-progress Angular HTTP request on the
+      client. A server may already have completed its work, so cancellation gives no rollback
+      guarantee.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Sequential saves and guarded submit"
+    ><code>const saves$ = saveRequests$.pipe(
+  concatMap(draft =&gt; api.save(draft).pipe(
+    map(saved =&gt; &#123; return &#123; ok: true as const, saved &#125;; &#125;),
+    catchError(error =&gt; of(&#123; ok: false as const, error &#125;))
+  ))
+);
+
+const submit$ = submitClicks$.pipe(
+  exhaustMap(() =&gt; api.submit(form.getRawValue()).pipe(
+    catchError(error =&gt; &#123; report(error); return EMPTY; &#125;)
+  ))
+);
+
+const uploads$ = files$.pipe(mergeMap(file =&gt; api.upload(file), 3));</code></pre>
+    <p>
+      Use <code>concatMap</code> when writes must execute in order and represent failures explicitly
+      so the caller can handle them. Use <code>exhaustMap</code> to suppress repeated submits within
+      one active stream. For durable duplicate prevention across clients or retries, use server-side
+      idempotency. Use bounded <code>mergeMap</code> for independent uploads and attach the source
+      ID to each result if the UI must place it in a specific row.
+    </p>
+
+    <h3 id="lifecycle">Errors and teardown</h3>
+    <ul>
+      <li>
+        Catch an error inside the inner Observable to preserve the subscription to future triggers.
+        Returning <code>EMPTY</code> completes that inner without a value. Returning
+        <code>of(fallback)</code> emits a replacement result.
+      </li>
+      <li>
+        An unhandled inner error terminates the flattened result, unsubscribes other active inners
+        and abandons queued work. Putting <code>catchError</code> after the flattening operator
+        replaces the failed chain with another Observable.
+      </li>
+      <li>
+        Outer completion normally waits for still-active work. <code>concatMap</code> and bounded
+        <code>mergeMap</code> also drain previously accepted queued values. Unsubscribing from the
+        result tears down active subscriptions immediately.
+      </li>
+      <li>
+        When using an imperative subscription, put <code>takeUntilDestroyed(destroyRef)</code> after
+        flattening to tear down active inners on destruction. Putting it before flattening completes
+        the outer source and can leave an inner running until it completes.
+      </li>
+      <li>
+        <code>finalize</code> runs on completion, error and unsubscribe. In concurrent flows, use a
+        per-request count or state rather than resetting a single loading flag when any one request
+        ends.
+      </li>
+    </ul>
+
+    <h3 id="drills">Coding-game drills</h3>
+    <details class="panel timeline">
+      <summary>Predict the queue with one mergeMap slot</summary>
+      <p>
+        Use the overlap preset and change the concurrency to 1. Predict the start times and response
+        order before stepping.
+      </p>
+      <p>
+        <strong>Answer</strong> A starts at 0, B at 500, and C at 650 ms. A, B, and C return at 500,
+        650, and 750 ms, matching concatMap.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Design ordered writes that survive a failed request</summary>
+      <p>
+        Each draft must run in order. One save can return HTTP 500. Later drafts should still run,
+        and the UI must know which draft failed.
+      </p>
+      <p>
+        <strong>Answer</strong> Use concatMap and handle errors inside each request. Emit a result
+        such as <code>&#123; id, ok: false, error &#125;</code> for each failure. Returning EMPTY
+        skips the failure result entirely.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Explain an ignored click and a cancelled search</summary>
+      <p>
+        Compare an exhaustMap submit that receives a second click while busy with a switchMap search
+        when a newer term arrives.
+      </p>
+      <p>
+        <strong>Answer</strong> The ignored click never reaches the projection and does not
+        subscribe to an inner. The newer search reaches the projection, but the previous search's
+        subscribed inner is torn down.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Test unsubscription with marble syntax</summary>
+      <pre
+        tabindex="0"
+        aria-label="switchMap marble test solution"
+      ><code>const scheduler = new TestScheduler((actual, expected) =&gt; &#123;
+  expect(actual).toEqual(expected);
+&#125;);
+
+scheduler.run((&#123; hot, cold, expectObservable, expectSubscriptions &#125;) =&gt; &#123;
+  const triggers = hot('a-b----|');
+  const a = cold(     '----x|');
+  const b = cold(     '-y|');
+  const result = triggers.pipe(switchMap(key =&gt; key === 'a' ? a : b));
+
+  expectObservable(result).toBe('---y---|');
+  expectSubscriptions(a.subscriptions).toBe('^-!');
+  expectSubscriptions(b.subscriptions).toBe('--^-!');
+&#125;);</code></pre>
+      <p>
+        Assert the subscription window as well as the output. With switchMap, A is unsubscribed at
+        frame 2 before it can emit.
+      </p>
+    </details>
+
+    <h3 id="references">References</h3>
+    <ul>
+      <li>
+        <a href="https://rxjs.dev/guide/higher-order-observables">RxJS higher-order Observables</a>
+      </li>
+      <li><a href="https://rxjs.dev/api/operators/mergeMap">RxJS mergeMap concurrency</a></li>
+      <li><a href="https://rxjs.dev/guide/testing/marble-testing">RxJS marble testing</a></li>
+      <li>
+        <a href="https://angular.dev/guide/http/making-requests#http-observables"
+          >Angular HTTP Observables</a
+        >
+      </li>
+    </ul>
+    <a class="button primary" routerLink="../lab">Open HTTP Request Lab</a>
+  </article>
+</div>

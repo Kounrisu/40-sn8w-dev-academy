@@ -1,0 +1,89 @@
+.requests,
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+}
+.requests {
+  margin-block: 0.85rem;
+}
+.lanes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+legend {
+  font-weight: 750;
+}
+fieldset label {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+fieldset label:last-child {
+  margin-bottom: 0;
+}
+fieldset input[type='number'] {
+  display: block;
+  width: 100%;
+  padding: 0.3rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+}
+.timeline-key {
+  margin-block: 0.9rem 0.55rem;
+  color: var(--muted);
+}
+.request-list {
+  list-style: none;
+  padding: 0;
+}
+.request-list li {
+  border-top: 1px solid var(--border);
+  padding-block: 0.5rem;
+}
+.request-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.request-label strong {
+  color: var(--accent);
+}
+.request-list p,
+.lane p:last-child {
+  margin-bottom: 0;
+}
+.track {
+  position: relative;
+  height: 0.48rem;
+  margin-top: 0.35rem;
+  border-radius: 0.25rem;
+  background: var(--accent-bg);
+}
+.track span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0.25rem;
+  background: var(--accent);
+}
+.track .cancelled,
+.track .failed {
+  background: none;
+  border: 1px dashed var(--accent);
+}
+.lane h4 {
+  margin-block: 0.5rem;
+}
+.responses {
+  margin: 0;
+  padding-left: 1.4rem;
+}

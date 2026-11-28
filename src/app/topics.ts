@@ -22,4 +22,12 @@ export const rxjsSubjects = {
   heading: 'RxJS Observables and Subjects',
   description: 'Compare subscriber timing, replay, completion, and errors using real RxJS streams.',
 };
-export const topics = [eventLoop, objectReferences, rxjsSubjects];
+export const rxjsMapping = {
+  id: 'rxjs/higher-order-mapping',
+  category: 'RxJS',
+  title: 'Higher-Order Mapping',
+  heading: 'RxJS Higher-Order Mapping',
+  description:
+    'Compare how switchMap, mergeMap, concatMap, and exhaustMap handle overlapping HTTP requests.',
+};
+export const topics = [eventLoop, objectReferences, rxjsSubjects, rxjsMapping];
