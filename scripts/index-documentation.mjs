@@ -30,6 +30,11 @@ const pages = [
     'TypeScript Fundamentals',
   ],
   [
+    'angular-di-lifecycle/documentation.html',
+    '/learn/angular/dependency-injection-lifecycle/docs',
+    'Angular Dependency Injection and Lifecycle',
+  ],
+  [
     'assessment-reference/angular.html',
     '/reference/angular-migration',
     'Angular 15 → 22 migration',

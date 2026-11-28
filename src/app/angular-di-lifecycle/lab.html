@@ -1,0 +1,38 @@
+<section aria-labelledby="di-lab">
+  <h2 id="di-lab">Interactive injector and lifecycle lab</h2>
+  <p>
+    Compare real injector resolutions in two sibling branches. Mount the probes, change their input,
+    then destroy them to record the lifecycle.
+  </p>
+  <div class="actions">
+    <button type="button" class="primary" (click)="toggle()">
+      {{ mounted() ? 'Destroy probes' : 'Mount probes' }}
+    </button>
+    <button type="button" [disabled]="!mounted()" (click)="changeInput()">Change input</button>
+    <button type="button" (click)="log.events.set([])">Clear hook log</button>
+  </div>
+  <div class="scopes">
+    <app-scope-panel [mounted]="mounted()" [value]="value()" />
+    <app-local-scope [mounted]="mounted()" [value]="value()" />
+  </div>
+  <section class="panel log" aria-labelledby="hooks-heading">
+    <h3 id="hooks-heading">Lifecycle hook log</h3>
+    <p role="status">
+      @if (log.events().at(-1); as latest) {
+        Latest event {{ latest.scope }} · {{ latest.message }}
+      } @else {
+        Mount probes to record events.
+      }
+    </p>
+    @if (log.events().length) {
+      <ol>
+        @for (entry of log.events(); track entry.id) {
+          <li>
+            <strong>{{ entry.scope }}</strong> · <code>{{ entry.message }}</code>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+</section>
+<app-practice [questions]="questions" (mastered)="mastered()" />

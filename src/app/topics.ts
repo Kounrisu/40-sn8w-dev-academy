@@ -52,6 +52,13 @@ export const typescriptFundamentals = {
   heading: 'TypeScript Fundamentals',
   description: 'Predict compiler output for generics, narrowing, and utility types.',
 };
+export const angularDiLifecycle = {
+  id: 'angular/dependency-injection-lifecycle',
+  category: 'Angular',
+  title: 'Dependency Injection and Lifecycle',
+  heading: 'Angular Dependency Injection and Lifecycle',
+  description: 'Compare provider scopes, resolve typed tokens, and observe real component hooks.',
+};
 export const topics = [
   eventLoop,
   objectReferences,
@@ -60,4 +67,5 @@ export const topics = [
   angularSignals,
   angularChangeDetection,
   typescriptFundamentals,
+  angularDiLifecycle,
 ];

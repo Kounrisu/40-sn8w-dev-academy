@@ -1,0 +1,51 @@
+.setup label select {
+  display: block;
+  margin-top: 0.3rem;
+}
+.setup p {
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+}
+.exam-status p {
+  margin: 0;
+}
+.question-nav,
+.exam-actions,
+.confirm,
+.review {
+  margin-top: 0.8rem;
+}
+.question-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.question-nav button {
+  min-width: 2.65rem;
+}
+.question-nav [aria-current='step'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  font-weight: 750;
+}
+.current-question {
+  min-width: 0;
+}
+.current-question h2 {
+  font-size: 1.2rem;
+}
+.scores {
+  padding-left: 1.4rem;
+}
+.scores li {
+  margin-bottom: 0.45rem;
+}
+.scores a {
+  display: block;
+}
+.review details {
+  margin-bottom: 0.6rem;
+}
+.review details p:first-of-type {
+  margin-top: 0.7rem;
+}

@@ -1,0 +1,166 @@
+<h1>Mock assessment</h1>
+<p class="lede">
+  Original Angular, TypeScript, RxJS, and JavaScript questions. Review answers after submitting or
+  when time expires.
+</p>
+
+@if (session(); as attempt) {
+  @if (attempt.finished) {
+    <section class="panel" aria-labelledby="results-heading">
+      <h2 id="results-heading">Results</h2>
+      <p role="status">
+        <strong>{{ summary().score }} / {{ attempt.ids.length }} correct</strong> ·
+        {{ answered() }} answered
+      </p>
+      <h3>Topic scores and revision</h3>
+      <ul class="scores">
+        @for (item of summary().categories; track item.topic.id) {
+          <li>
+            <span>{{ item.topic.title }} · {{ item.correct }} / {{ item.total }}</span>
+            @if (item.correct < item.total) {
+              <a [routerLink]="'/learn/' + item.topic.id + '/docs'"
+                >Review {{ item.topic.title }}</a
+              >
+            }
+          </li>
+        }
+      </ul>
+      <button type="button" (click)="restart()">New attempt</button>
+    </section>
+    <section class="review" aria-labelledby="review-heading">
+      <h2 id="review-heading">Answer review</h2>
+      @for (question of currentQuestions(); track question.id; let index = $index) {
+        <details class="panel">
+          <summary>
+            {{ index + 1 }}. {{ question.prompt }} ·
+            {{ correct(question, attempt.answers[question.id]) ? 'Correct' : 'Needs review' }}
+          </summary>
+          @if (question.code) {
+            <pre tabindex="0" aria-label="Question code"><code>{{ question.code }}</code></pre>
+          }
+          <p><strong>Your answer</strong></p>
+          @if (attempt.answers[question.id]?.length) {
+            <ul>
+              @for (choice of attempt.answers[question.id]; track choice) {
+                <li>{{ question.choices[choice] }}</li>
+              }
+            </ul>
+          } @else {
+            <p>Unanswered</p>
+          }
+          <p><strong>Expected answer</strong></p>
+          <ul>
+            @for (choice of question.answers; track choice) {
+              <li>{{ question.choices[choice] }}</li>
+            }
+          </ul>
+          <p>{{ question.explanation }}</p>
+        </details>
+      }
+    </section>
+  } @else {
+    <div class="panel exam-status">
+      <p><strong>Time remaining</strong> {{ timeLabel() }}</p>
+      <p><strong>Answered</strong> {{ answered() }} / {{ attempt.ids.length }}</p>
+    </div>
+
+    <nav class="question-nav" aria-label="Question navigation">
+      @for (question of currentQuestions(); track question.id; let index = $index) {
+        <button
+          type="button"
+          [attr.aria-current]="index === attempt.index ? 'step' : null"
+          [attr.aria-label]="
+            'Question ' +
+            (index + 1) +
+            (attempt.answers[question.id]?.length ? ', answered' : ', unanswered')
+          "
+          (click)="jump(index)"
+        >
+          {{ index + 1 }}{{ attempt.answers[question.id]?.length ? ' ✓' : '' }}
+        </button>
+      }
+    </nav>
+
+    <fieldset class="panel question current-question">
+      <legend>Question {{ attempt.index + 1 }} of {{ attempt.ids.length }}</legend>
+      <h2>{{ current().prompt }}</h2>
+      @if (current().code) {
+        <pre tabindex="0" aria-label="Question code"><code>{{ current().code }}</code></pre>
+      }
+      @if (current().answers.length > 1) {
+        <p>Select every applicable answer.</p>
+      }
+      @for (choice of current().choices; track $index; let index = $index) {
+        <label class="choice">
+          <input
+            [type]="current().answers.length > 1 ? 'checkbox' : 'radio'"
+            [name]="current().id"
+            [checked]="attempt.answers[current().id]?.includes(index) ?? false"
+            (change)="choose(index)"
+          />
+          {{ choice }}
+        </label>
+      }
+    </fieldset>
+
+    <div class="actions exam-actions">
+      <button type="button" (click)="jump(attempt.index - 1)" [disabled]="attempt.index === 0">
+        Previous question
+      </button>
+      <button
+        type="button"
+        (click)="jump(attempt.index + 1)"
+        [disabled]="attempt.index >= attempt.ids.length - 1"
+      >
+        Next question
+      </button>
+      <button
+        type="button"
+        class="primary"
+        (click)="confirming.set(true)"
+        [attr.aria-expanded]="confirming()"
+      >
+        Submit assessment
+      </button>
+    </div>
+    @if (confirming()) {
+      <div class="panel confirm">
+        <p>
+          You answered {{ answered() }} of {{ attempt.ids.length }} questions. Submit to see your
+          score and corrections.
+        </p>
+        <div class="actions">
+          <button type="button" class="primary" (click)="submit()">Confirm submission</button>
+          <button type="button" (click)="confirming.set(false)">Keep answering</button>
+        </div>
+      </div>
+    }
+  }
+} @else {
+  <section class="panel setup" aria-labelledby="setup-heading">
+    <h2 id="setup-heading">Configure your attempt</h2>
+    <div class="actions">
+      <label
+        >Questions
+        <select #size [value]="count()" (change)="count.set(+size.value)">
+          <option value="12">12</option>
+          <option value="24">24</option>
+          <option value="39">39</option>
+        </select>
+      </label>
+      <label
+        >Time limit
+        <select #limit [value]="minutes()" (change)="minutes.set(+limit.value)">
+          <option value="40">40 minutes</option>
+          <option value="60">60 minutes</option>
+          <option value="80">80 minutes</option>
+        </select>
+      </label>
+      <button type="button" class="primary" (click)="start()">Begin timed attempt</button>
+    </div>
+    <p>
+      The clock keeps running if you reload or leave this page. Your current attempt is saved in
+      this browser.
+    </p>
+  </section>
+}

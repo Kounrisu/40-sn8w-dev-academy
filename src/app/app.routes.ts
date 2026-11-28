@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import {
   angularChangeDetection,
+  angularDiLifecycle,
   angularSignals,
   eventLoop,
   objectReferences,
@@ -139,6 +140,30 @@ export const routes: Routes = [
           import('./typescript-fundamentals/documentation').then((m) => m.Documentation),
       },
     ],
+  },
+  {
+    path: 'learn/' + angularDiLifecycle.id,
+    data: { topicId: angularDiLifecycle.id },
+    loadComponent: () => import('./shared/topic').then((m) => m.Topic),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'lab' },
+      {
+        path: 'lab',
+        title: 'Angular DI and Lifecycle Lab | SN8W Dev Academy',
+        loadComponent: () => import('./angular-di-lifecycle/lab').then((m) => m.Lab),
+      },
+      {
+        path: 'docs',
+        title: 'Angular DI and Lifecycle Documentation | SN8W Dev Academy',
+        loadComponent: () =>
+          import('./angular-di-lifecycle/documentation').then((m) => m.Documentation),
+      },
+    ],
+  },
+  {
+    path: 'assessment',
+    title: 'Mock Assessment | SN8W Dev Academy',
+    loadComponent: () => import('./assessment/exam').then((m) => m.Exam),
   },
   {
     path: 'reference/angular-migration',

@@ -358,6 +358,55 @@ export const documentationIndex = [
     "text": "TypeScript generics Narrowing and control flow Utility types Conditional types Open TypeScript Lab Generics assessment reference"
   },
   {
+    "page": "Angular Dependency Injection and Lifecycle",
+    "path": "/learn/angular/dependency-injection-lifecycle/docs",
+    "anchor": "",
+    "title": "Overview",
+    "text": "Documentation For a DI problem, identify the token, requesting injector, and provider lifetime. For a lifecycle problem, identify when inputs are assigned, when children become available, and when work must be released."
+  },
+  {
+    "page": "Angular Dependency Injection and Lifecycle",
+    "path": "/learn/angular/dependency-injection-lifecycle/docs",
+    "anchor": "resolution",
+    "title": "Hierarchical resolution",
+    "text": "Angular searches eligible element providers starting near the requester. If it finds no eligible element provider, normal resolution continues through the environment injector hierarchy. providedIn: 'root' registers a service or token at application scope. A route can provide dependencies for a feature environment. A component provider creates a registration per component instance that can shadow an ancestor for its branch. providers are visible to eligible descendants, including projected content. viewProviders restrict visibility to the component’s view and exclude projected content. self restricts where lookup starts and ends, skipSelf starts above the requesting injector, host limits lookup at the host boundary, and optional returns null instead of throwing when resolution fails. An optional lookup does not supply a default automatically."
+  },
+  {
+    "page": "Angular Dependency Injection and Lifecycle",
+    "path": "/learn/angular/dependency-injection-lifecycle/docs",
+    "anchor": "providers",
+    "title": "Tokens and provider recipes",
+    "text": "A class can be a runtime token. TypeScript interfaces are erased, so use one exported InjectionToken<T> for interface-based dependencies. The descriptive string does not determine identity. A provider registration belongs to an injector and the instance it resolves can be shared by consumers of that registration. useValue Provide a configuration object, primitive, or test double directly. useClass Instantiate a class for this token. Providing the same class separately can create another instance. useExisting Resolve another token as an alias, preserving identity. useFactory Compute a value with injected dependencies. A factory can use inject() in its provider context. multi: true Register multiple contributions for a single token within an injector. Model the injected value as an array and avoid mixing multi and ordinary providers for the same token at one injector. interface ApiConfig { url: string } const API_CONFIG = new InjectionToken<ApiConfig>('API configuration'); const LEGACY_API = new InjectionToken<ApiService>('Legacy API'); const providers = [ { provide: API_CONFIG, useValue: { url: '/api' } }, ApiService, { provide: LEGACY_API, useExisting: ApiService }, ];"
+  },
+  {
+    "page": "Angular Dependency Injection and Lifecycle",
+    "path": "/learn/angular/dependency-injection-lifecycle/docs",
+    "anchor": "hooks",
+    "title": "Lifecycle hooks and render callbacks",
+    "text": "Constructor creates the instance and obtains injected dependencies. Bound inputs are assigned afterward. ngOnChanges receives changed bound values, including first changes. The initial call precedes ngOnInit, which runs once with initialized inputs. ngDoCheck runs frequently as Angular checks a component. Keep work minimal. Avoid using it as an automatic solution to stale state. ngAfterContentInit concerns projected content, while ngAfterViewInit concerns the component’s own view and view queries. Their checked counterparts can run repeatedly. afterNextRender schedules work after Angular has rendered to the DOM. It is an application-wide render callback registered in an injection context. Render callbacks do not run during server rendering. ngOnDestroy and DestroyRef release subscriptions, timers, and listeners with their owner. Changing a checked binding during a content or view check can cause ExpressionChangedAfterItHasBeenCheckedError. Compute initial state from inputs earlier, or use a render hook for DOM work. The lab records initialization, input changes, rendering, and destruction. It leaves frequent check hooks out of the log."
+  },
+  {
+    "page": "Angular Dependency Injection and Lifecycle",
+    "path": "/learn/angular/dependency-injection-lifecycle/docs",
+    "anchor": "cleanup",
+    "title": "Cleanup and injection context",
+    "text": "inject() is valid in class construction, field initializers, provider factories, and other active injection contexts. An ordinary method, lifecycle hook, or async callback has no implicit context. Capture the dependency during construction. runInInjectionContext() establishes a synchronous context, which does not carry across await. private readonly destroyRef = inject(DestroyRef); ngOnInit(): void { this.updates$ .pipe(takeUntilDestroyed(this.destroyRef)) .subscribe(value => this.latest.set(value)); } In a flattened RxJS pipeline, put teardown after higher-order mapping if destroying the component should cancel active inner subscriptions as well. Register non-RxJS teardown with destroyRef.onDestroy()."
+  },
+  {
+    "page": "Angular Dependency Injection and Lifecycle",
+    "path": "/learn/angular/dependency-injection-lifecycle/docs",
+    "anchor": "drills",
+    "title": "Coding-game drills",
+    "text": "Override configuration only for one panel Keep the shared config token and register a useValue override on the panel component. Verify a sibling still resolves the root config. Decide whether projected content should see the override before choosing providers or viewProviders. Debug two instances of a supposedly shared service If two provider entries both use useClass, each can produce its own instance. Register the service once and use useExisting for the alternate token. Test identity with ===. Predict first input and cleanup order Mount the lab probes, change their input, and destroy them. Each probe constructs before its first ngOnChanges, initializes once, gets another ngOnChanges for the later value, then runs ngOnDestroy."
+  },
+  {
+    "page": "Angular Dependency Injection and Lifecycle",
+    "path": "/learn/angular/dependency-injection-lifecycle/docs",
+    "anchor": "references",
+    "title": "References",
+    "text": "Hierarchical injectors Provider configuration Angular component lifecycle DestroyRef API Open DI and Lifecycle LabOpen mock assessment"
+  },
+  {
     "page": "Angular 15 → 22 migration",
     "path": "/reference/angular-migration",
     "anchor": "",

@@ -11,6 +11,7 @@ import { topics } from './topics';
       Explore how JavaScript runs through hands-on labs, technical documentation, and practice
       questions.
     </p>
+    <p><a class="button primary" routerLink="/assessment">Start mock assessment</a></p>
     <h2>Learning catalogue</h2>
     @for (topic of topics; track topic.id) {
       <article class="panel topic-card">

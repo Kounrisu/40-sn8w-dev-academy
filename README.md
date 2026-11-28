@@ -1,6 +1,6 @@
 # SN8W Dev Academy
 
-SN8W Dev Academy pairs interactive software engineering labs with technical documentation and practice questions. The catalogue covers the JavaScript event loop, object references and immutability, RxJS Observables and Subjects, RxJS higher-order mapping, Angular Signals, Angular Change Detection and OnPush, and TypeScript fundamentals.
+SN8W Dev Academy pairs interactive software engineering labs with technical documentation and practice questions. The catalogue covers the JavaScript event loop, object references and immutability, RxJS Observables and Subjects, RxJS higher-order mapping, Angular Signals, Angular Change Detection and OnPush, TypeScript fundamentals, and Angular dependency injection and lifecycle.
 
 ## Run locally
 
@@ -24,6 +24,10 @@ npm start
 
 If the repository is already cloned, run `git pull --ff-only origin main` from that checkout before starting the app.
 
+## Mock assessment
+
+Open the [timed mock assessment](http://localhost:4200/assessment) for 39 original questions across the eight study topics. Choose 12, 24, or 39 questions and a 40, 60, or 80-minute limit. The app saves the current attempt in this browser, scores it after submission or expiry, and links missed topics to revision material.
+
 ## Assessment resources
 
 Use the sidebar search to find labs and jump to matching documentation sections across the academy.
@@ -32,6 +36,7 @@ Use the sidebar search to find labs and jump to matching documentation sections 
 - [RxJS Subjects lab](http://localhost:4200/learn/rxjs/subjects/lab) and [RxJS documentation and coding-game drills](http://localhost:4200/learn/rxjs/subjects/docs)
 - [Angular Signals lab](http://localhost:4200/learn/angular/signals/lab) and [Signals documentation and drills](http://localhost:4200/learn/angular/signals/docs)
 - [Angular Change Detection lab](http://localhost:4200/learn/angular/change-detection/lab) and [OnPush documentation and drills](http://localhost:4200/learn/angular/change-detection/docs)
+- [Angular DI and Lifecycle lab](http://localhost:4200/learn/angular/dependency-injection-lifecycle/lab) and [documentation and coding-game drills](http://localhost:4200/learn/angular/dependency-injection-lifecycle/docs)
 - [Angular 15 → 22 migration reference](http://localhost:4200/reference/angular-migration)
 - [TypeScript Fundamentals lab](http://localhost:4200/learn/typescript/fundamentals/lab) and [TypeScript documentation and coding-game drills](http://localhost:4200/learn/typescript/fundamentals/docs)
 - [TypeScript generics reference](http://localhost:4200/reference/typescript-generics)

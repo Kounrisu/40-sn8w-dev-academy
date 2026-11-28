@@ -1,0 +1,189 @@
+<div class="docs-layout">
+  <nav class="panel toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a [href]="path + '#resolution'">Hierarchical resolution</a></li>
+      <li><a [href]="path + '#providers'">Tokens and provider recipes</a></li>
+      <li><a [href]="path + '#hooks'">Lifecycle hooks and render callbacks</a></li>
+      <li><a [href]="path + '#cleanup'">Cleanup and injection context</a></li>
+      <li><a [href]="path + '#drills'">Coding-game drills</a></li>
+      <li><a [href]="path + '#references'">References</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h2>Documentation</h2>
+    <p>
+      For a DI problem, identify the token, requesting injector, and provider lifetime. For a
+      lifecycle problem, identify when inputs are assigned, when children become available, and when
+      work must be released.
+    </p>
+
+    <h3 id="resolution">Hierarchical resolution</h3>
+    <p>
+      Angular searches eligible element providers starting near the requester. If it finds no
+      eligible element provider, normal resolution continues through the environment injector
+      hierarchy. <code>providedIn: 'root'</code> registers a service or token at application scope.
+      A route can provide dependencies for a feature environment. A component provider creates a
+      registration per component instance that can shadow an ancestor for its branch.
+    </p>
+    <p>
+      <code>providers</code> are visible to eligible descendants, including projected content.
+      <code>viewProviders</code> restrict visibility to the component’s view and exclude projected
+      content. <code>self</code> restricts where lookup starts and ends,
+      <code>skipSelf</code> starts above the requesting injector, <code>host</code> limits lookup at
+      the host boundary, and <code>optional</code> returns <code>null</code> instead of throwing
+      when resolution fails. An optional lookup does not supply a default automatically.
+    </p>
+
+    <h3 id="providers">Tokens and provider recipes</h3>
+    <p>
+      A class can be a runtime token. TypeScript interfaces are erased, so use one exported
+      <code>InjectionToken&lt;T&gt;</code> for interface-based dependencies. The descriptive string
+      does not determine identity. A provider registration belongs to an injector and the instance
+      it resolves can be shared by consumers of that registration.
+    </p>
+    <dl>
+      <dt><code>useValue</code></dt>
+      <dd>Provide a configuration object, primitive, or test double directly.</dd>
+      <dt><code>useClass</code></dt>
+      <dd>
+        Instantiate a class for this token. Providing the same class separately can create another
+        instance.
+      </dd>
+      <dt><code>useExisting</code></dt>
+      <dd>Resolve another token as an alias, preserving identity.</dd>
+      <dt><code>useFactory</code></dt>
+      <dd>
+        Compute a value with injected dependencies. A factory can use <code>inject()</code> in its
+        provider context.
+      </dd>
+      <dt><code>multi: true</code></dt>
+      <dd>
+        Register multiple contributions for a single token within an injector. Model the injected
+        value as an array and avoid mixing multi and ordinary providers for the same token at one
+        injector.
+      </dd>
+    </dl>
+    <pre
+      tabindex="0"
+      aria-label="Typed token and alias example"
+    ><code>interface ApiConfig &#123; url: string &#125;
+const API_CONFIG = new InjectionToken&lt;ApiConfig&gt;('API configuration');
+const LEGACY_API = new InjectionToken&lt;ApiService&gt;('Legacy API');
+
+const providers = [
+  &#123; provide: API_CONFIG, useValue: &#123; url: '/api' &#125; &#125;,
+  ApiService,
+  &#123; provide: LEGACY_API, useExisting: ApiService &#125;,
+];</code></pre>
+
+    <h3 id="hooks">Lifecycle hooks and render callbacks</h3>
+    <ol>
+      <li>
+        <strong>Constructor</strong> creates the instance and obtains injected dependencies. Bound
+        inputs are assigned afterward.
+      </li>
+      <li>
+        <code>ngOnChanges</code> receives changed bound values, including first changes. The initial
+        call precedes <code>ngOnInit</code>, which runs once with initialized inputs.
+      </li>
+      <li>
+        <code>ngDoCheck</code> runs frequently as Angular checks a component. Keep work minimal.
+        Avoid using it as an automatic solution to stale state.
+      </li>
+      <li>
+        <code>ngAfterContentInit</code> concerns projected content, while
+        <code>ngAfterViewInit</code> concerns the component’s own view and view queries. Their
+        checked counterparts can run repeatedly.
+      </li>
+      <li>
+        <code>afterNextRender</code> schedules work after Angular has rendered to the DOM. It is an
+        application-wide render callback registered in an injection context. Render callbacks do not
+        run during server rendering.
+      </li>
+      <li>
+        <code>ngOnDestroy</code> and <code>DestroyRef</code> release subscriptions, timers, and
+        listeners with their owner.
+      </li>
+    </ol>
+    <p>
+      Changing a checked binding during a content or view check can cause
+      <code>ExpressionChangedAfterItHasBeenCheckedError</code>. Compute initial state from inputs
+      earlier, or use a render hook for DOM work. The lab records initialization, input changes,
+      rendering, and destruction. It leaves frequent check hooks out of the log.
+    </p>
+
+    <h3 id="cleanup">Cleanup and injection context</h3>
+    <p>
+      <code>inject()</code> is valid in class construction, field initializers, provider factories,
+      and other active injection contexts. An ordinary method, lifecycle hook, or async callback has
+      no implicit context. Capture the dependency during construction.
+      <code>runInInjectionContext()</code> establishes a synchronous context, which does not carry
+      across <code>await</code>.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Component cleanup example"
+    ><code>private readonly destroyRef = inject(DestroyRef);
+
+ngOnInit(): void &#123;
+  this.updates$
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(value =&gt; this.latest.set(value));
+&#125;</code></pre>
+    <p>
+      In a flattened RxJS pipeline, put teardown after higher-order mapping if destroying the
+      component should cancel active inner subscriptions as well. Register non-RxJS teardown with
+      <code>destroyRef.onDestroy()</code>.
+    </p>
+
+    <h3 id="drills">Coding-game drills</h3>
+    <details class="panel timeline">
+      <summary>Override configuration only for one panel</summary>
+      <p>
+        Keep the shared config token and register a <code>useValue</code> override on the panel
+        component. Verify a sibling still resolves the root config. Decide whether projected content
+        should see the override before choosing <code>providers</code> or
+        <code>viewProviders</code>.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Debug two instances of a supposedly shared service</summary>
+      <p>
+        If two provider entries both use <code>useClass</code>, each can produce its own instance.
+        Register the service once and use <code>useExisting</code> for the alternate token. Test
+        identity with <code>===</code>.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Predict first input and cleanup order</summary>
+      <p>
+        Mount the lab probes, change their input, and destroy them. Each probe constructs before its
+        first <code>ngOnChanges</code>, initializes once, gets another <code>ngOnChanges</code> for
+        the later value, then runs <code>ngOnDestroy</code>.
+      </p>
+    </details>
+
+    <h3 id="references">References</h3>
+    <ul>
+      <li>
+        <a href="https://angular.dev/guide/di/hierarchical-dependency-injection"
+          >Hierarchical injectors</a
+        >
+      </li>
+      <li>
+        <a href="https://angular.dev/guide/di/defining-dependency-providers"
+          >Provider configuration</a
+        >
+      </li>
+      <li>
+        <a href="https://angular.dev/guide/components/lifecycle">Angular component lifecycle</a>
+      </li>
+      <li><a href="https://angular.dev/api/core/DestroyRef">DestroyRef API</a></li>
+    </ul>
+    <div class="actions">
+      <a class="button primary" routerLink="../lab">Open DI and Lifecycle Lab</a
+      ><a class="button" routerLink="/assessment">Open mock assessment</a>
+    </div>
+  </article>
+</div>

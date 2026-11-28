@@ -1,0 +1,18 @@
+<section class="panel" [attr.aria-label]="config.scope + ' injector'">
+  <h3>{{ config.scope }} injector</h3>
+  <dl>
+    <dt>Configuration token</dt>
+    <dd>{{ config.scope }}</dd>
+    <dt>Service implementation</dt>
+    <dd>{{ service.name }}</dd>
+    <dt>Alias uses the same instance</dt>
+    <dd>{{ service === alias ? 'Yes' : 'No' }}</dd>
+    <dt>Factory output</dt>
+    <dd>{{ summary }}</dd>
+    <dt>Multi-provider plugins</dt>
+    <dd>{{ plugins?.join(', ') ?? 'Optional token resolved to null' }}</dd>
+  </dl>
+  @if (mounted) {
+    <app-hook-probe [value]="value" />
+  }
+</section>

@@ -19,12 +19,14 @@
 
 - TypeScript Fundamentals lab with ten compiler-verified examples, six questions, searchable documentation, and coding-game drills.
 
+- Angular Dependency Injection and Lifecycle lab with root and local providers, typed tokens, and live hook tracing. Includes searchable documentation and practice.
+- Mock assessment with 39 original questions, an absolute timer, local resume, topic scores, corrections, and revision links.
+
 ## Limits and next priorities
 
 - The simulation illustrates one script and one timer task source. Real browser scheduling can include multiple task queues and extra checkpoints.
-- The dashboard records completion and practice mastery. Detailed answer history, category statistics and mock examinations are future work.
-- Next module in the roadmap is Angular dependency injection and lifecycle.
+- The dashboard records completion and practice mastery. The mock assessment stores the latest attempt on the current browser. A multi-attempt history is future work.
 
 ## Verification
 
-The production build, ESLint, Prettier, 31 Vitest tests and 15 Chromium Playwright tests pass. The browser suite checks both log orders, all four object reference scenarios, native RxJS replay, termination, and virtual HTTP request behavior, Signals evaluation and effect cleanup, actual Eager and OnPush refreshes, TypeScript compiler examples and prediction flow, documentation search and heading focus, assessment navigation, keyboard stepping, practice feedback, progress persistence, and mobile layout and axe results in both themes.
+The production build, ESLint, Prettier, 34 Vitest tests and 18 Chromium Playwright tests pass. The browser suite checks both log orders, all four object reference scenarios, native RxJS replay, termination, and virtual HTTP request behavior, Signals evaluation and effect cleanup, actual Eager and OnPush refreshes, TypeScript compiler examples and prediction flow, real DI and lifecycle events, timed assessment resume and expiry, scoring and corrections, documentation search and heading focus, assessment navigation, keyboard stepping, practice feedback, progress persistence, and mobile layout and axe results in both themes.
