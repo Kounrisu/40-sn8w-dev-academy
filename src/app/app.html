@@ -1,0 +1,78 @@
+<a class="skip-link" href="#main" (click)="skipToContent($event)">Skip to content</a>
+<header class="topbar">
+  <button
+    class="menu-toggle"
+    type="button"
+    (click)="menuOpen.set(!menuOpen())"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="sidebar"
+  >
+    Menu
+  </button>
+  <a class="brand" routerLink="/"
+    ><span class="brand-mark" aria-hidden="true">S</span
+    ><span>SN8W <strong>Dev Academy</strong></span></a
+  >
+  <label class="theme"
+    ><span>Theme</span>
+    <select
+      aria-label="Theme"
+      #themeSelect
+      [value]="theme()"
+      (change)="setTheme($any(themeSelect.value))"
+    >
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
+</header>
+<div class="shell">
+  <aside id="sidebar" class="sidebar" [class.open]="menuOpen()">
+    <label for="topic-search">Search topics</label>
+    <input
+      id="topic-search"
+      type="search"
+      placeholder="Search catalogue"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+    />
+    <nav aria-label="Learning navigation">
+      <a
+        class="nav-link"
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        >Dashboard</a
+      >
+      <h2>Learning catalogue</h2>
+      @for (group of groups(); track group[0]) {
+        <div class="nav-category">{{ group[0] }}</div>
+        @for (topic of group[1]; track topic.id) {
+          <a
+            class="nav-link"
+            [routerLink]="'/learn/' + topic.id + '/lab'"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >{{ topic.title }}</a
+          >
+          @if (query().trim()) {
+            <a
+              class="nav-link"
+              [routerLink]="'/learn/' + topic.id + '/docs'"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              >{{ topic.title }} documentation</a
+            >
+          }
+        }
+      } @empty {
+        <p class="muted">No matching topics.</p>
+      }
+    </nav>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div class="content"><router-outlet /></div>
+  </main>
+</div>

@@ -1,0 +1,160 @@
+<div class="docs-layout">
+  <nav class="panel toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a href="/learn/javascript/event-loop/docs#mechanics">How it works</a></li>
+      <li><a href="/learn/javascript/event-loop/docs#examples">Predict the output</a></li>
+      <li><a href="/learn/javascript/event-loop/docs#angular">In Angular</a></li>
+      <li><a href="/learn/javascript/event-loop/docs#mistakes">Common mistakes</a></li>
+      <li><a href="/learn/javascript/event-loop/docs#review">Interview review</a></li>
+      <li><a href="/learn/javascript/event-loop/docs#references">References</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h2>Documentation</h2>
+    <p>
+      By the end of this topic, you should be able to predict log order, follow an async function
+      across an <code>await</code>, and explain why a zero-delay timer can run late.
+    </p>
+
+    <h3 id="mechanics">How it works</h3>
+    <p>
+      The browser event loop coordinates tasks, microtask checkpoints, and opportunities to render.
+      On a browser’s main thread, running JavaScript occupies the call stack until control returns
+      to the host. Browser facilities can track timers or network requests while the JavaScript
+      stack is free.
+    </p>
+    <dl>
+      <dt>Call stack</dt>
+      <dd>
+        Tracks currently executing JavaScript frames. A call adds a frame and a return removes it.
+      </dd>
+      <dt>Task</dt>
+      <dd>
+        A unit of browser work such as running a script, dispatching an input event, or invoking a
+        timer callback. “Macrotask” is a common informal name.
+      </dd>
+      <dt>Microtask</dt>
+      <dd>
+        Work scheduled for a checkpoint. Promise reactions and <code>queueMicrotask</code> callbacks
+        use this queue.
+      </dd>
+    </dl>
+    <ol class="flow panel" aria-label="Typical event loop sequence">
+      <li>Run a task</li>
+      <li>Drain microtasks until empty</li>
+      <li>Render if there is an opportunity</li>
+      <li>Select another task</li>
+    </ol>
+    <p>
+      The loop can have multiple task queues and task sources. The browser chooses a runnable task
+      according to its scheduling rules. The lab models a single relevant task source and one
+      checkpoint after each illustrated task. The HTML Standard also defines other points where
+      checkpoints can occur.
+    </p>
+    <p>
+      <code>setTimeout(callback, delay)</code> requests a minimum wait before the callback can
+      become runnable. The current task, queued work, clamping, and throttling can all delay
+      execution. <code>Promise.resolve(value).then(callback)</code> queues a reaction to the
+      fulfilled promise. A <code>new Promise(executor)</code> calls its executor synchronously.
+      <code>queueMicrotask(callback)</code> directly enqueues a callback and returns
+      <code>undefined</code>. An exception thrown there is reported as an exception, while an
+      exception thrown in a <code>.then()</code> handler rejects the returned promise.
+    </p>
+
+    <h3 id="examples">Predict the output</h3>
+    <pre tabindex="0" aria-label="JavaScript code example"><code>console.log('start');
+setTimeout(() =&gt; console.log('timer'), 0);
+Promise.resolve().then(() =&gt; {{ '{' }}
+  console.log('promise');
+  queueMicrotask(() =&gt; console.log('nested'));
+{{ '}' }});
+queueMicrotask(() =&gt; console.log('queued'));
+console.log('end');</code></pre>
+    <p>
+      <strong>Output</strong> <code>start → end → promise → queued → nested → timer</code>. The
+      nested callback joins the back of the microtask queue, behind the callback already waiting.
+      The checkpoint drains both before the timer task can run.
+    </p>
+    <pre tabindex="0" aria-label="JavaScript code example"><code>async function work() {{ '{' }}
+  console.log('before await');
+  await Promise.resolve();
+  console.log('after await');
+{{ '}' }}
+work();
+console.log('caller');</code></pre>
+    <p>
+      <strong>Output</strong> <code>before await → caller → after await</code>. Calling an async
+      function starts its body synchronously. <code>await</code> suspends that function and its
+      continuation runs asynchronously after settlement. A rejection resumes execution by throwing
+      at the <code>await</code> expression.
+    </p>
+
+    <h3 id="angular">In Angular</h3>
+    <p>
+      Browser scheduling and Angular rendering are separate decisions. In zoneless Angular,
+      template-read signal updates, bound event callbacks, and <code>markForCheck()</code> notify
+      Angular that a view needs checking. When adapting a promise-based API, update a signal read by
+      the template or use an Angular API that schedules the appropriate check.
+    </p>
+    <p>
+      Avoid timer-based workarounds for view timing. Use a render hook such as
+      <code>afterNextRender</code> when you need to measure DOM after Angular renders. A long
+      synchronous handler or a chain of microtasks can delay input and painting. For CPU-heavy work,
+      consider a Web Worker or split the work across tasks that yield to the browser.
+    </p>
+
+    <h3 id="mistakes">Common mistakes</h3>
+    <ul>
+      <li>
+        Assuming the requested timer delay is a deadline. For timing-sensitive work, measure elapsed
+        time and account for delayed callbacks.
+      </li>
+      <li>
+        Assuming each microtask yields a frame. Move long or repeated work across task boundaries
+        when the browser needs time to paint or handle input.
+      </li>
+      <li>
+        Applying this browser trace to Node.js. Node has its own event-loop phases and an additional
+        next-tick queue.
+      </li>
+    </ul>
+
+    <h3 id="review">Interview review</h3>
+    <dl>
+      <dt>Does a resolved promise make <code>await</code> synchronous?</dt>
+      <dd>The function suspends and its continuation runs as a microtask.</dd>
+      <dt>Can a microtask schedule another microtask in the same checkpoint?</dt>
+      <dd>
+        Yes. The queue is drained until empty, which is why recursive microtasks can starve
+        rendering.
+      </dd>
+      <dt>Can a zero-delay timer run before a queued microtask?</dt>
+      <dd>
+        In the same browser script task, the checkpoint drains the already-queued microtask before
+        the browser selects the timer task.
+      </dd>
+    </dl>
+    <p>
+      <strong>Takeaway</strong> Trace the synchronous stack first, then drain the queued microtasks,
+      including any they append, before reasoning about the next task.
+    </p>
+
+    <h3 id="references">References</h3>
+    <ul>
+      <li>
+        <a href="https://html.spec.whatwg.org/multipage/webappapis.html#event-loops"
+          >HTML Standard event loops</a
+        >
+      </li>
+      <li>
+        <a href="https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers"
+          >HTML Standard timers</a
+        >
+      </li>
+      <li><a href="https://tc39.es/ecma262/#await">ECMAScript Await operation</a></li>
+      <li><a href="https://angular.dev/guide/zoneless">Angular zoneless guide</a></li>
+    </ul>
+    <a class="button primary" routerLink="../lab">Open Interactive Lab</a>
+  </article>
+</div>

@@ -1,0 +1,130 @@
+<section aria-labelledby="lab-title">
+  <h2 id="lab-title">Interactive Lab</h2>
+  <p>
+    Step through a browser scheduling simulation, then run the built-in example to verify the output
+    order. Playback speed affects the simulation only.
+  </p>
+  <div class="panel lab-controls">
+    <div class="actions">
+      <label
+        >Scenario
+        <select
+          #scenarioSelect
+          [value]="scenario()"
+          (change)="configure($any(scenarioSelect.value), delay())"
+        >
+          <option value="queues">Promise and timer</option>
+          <option value="await">Async/await</option>
+        </select>
+      </label>
+      <label
+        >Requested timer delay
+        <select #delaySelect [value]="delay()" (change)="configure(scenario(), +delaySelect.value)">
+          <option value="0">0 ms</option>
+          <option value="50">50 ms</option>
+          <option value="250">250 ms</option>
+        </select>
+      </label>
+      <label
+        >Playback speed
+        <select #speedSelect [value]="speed()" (change)="setSpeed(+speedSelect.value)">
+          <option value="0.5">0.5×</option>
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions playback" aria-label="Simulation controls">
+      <button type="button" class="primary" (click)="playing() ? pause() : play()">
+        {{ playing() ? 'Pause' : 'Play' }}
+      </button>
+      <button type="button" (click)="seek(position() - 1)" [disabled]="position() === 0">
+        Previous step
+      </button>
+      <button type="button" (click)="seek(position() + 1)" [disabled]="position() === lastIndex()">
+        Next step
+      </button>
+      <button type="button" (click)="reset()">Reset</button>
+    </div>
+    <div class="step-note" role="status">
+      <strong
+        >Step {{ position() + 1 }} of {{ lastIndex() + 1 }} · {{ step().stage
+        }}{{ step().line ? ' · Line ' + step().line : '' }}</strong
+      >
+      <p>{{ step().explanation }}</p>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <section class="panel source" aria-labelledby="source-title">
+      <h3 id="source-title">Example code</h3>
+      <ol class="code-lines" tabindex="0" aria-label="Example code by line">
+        @for (line of code(); track $index) {
+          <li
+            [class.current]="step().line === $index + 1"
+            [attr.aria-current]="step().line === $index + 1 ? 'step' : null"
+          >
+            <code>
+              @for (token of line; track $index) {
+                <span [class.code-token]="token.highlighted">{{ token.text }}</span>
+              }
+            </code>
+          </li>
+        }
+      </ol>
+    </section>
+    <div class="queues">
+      @for (panel of panels(); track panel.title) {
+        <section class="panel queue">
+          <h3>{{ panel.title }}</h3>
+          <p class="muted">{{ panel.order }}</p>
+          @if (panel.items.length) {
+            <ol>
+              @for (item of panel.items; track $index) {
+                <li>
+                  <code>{{ item }}</code>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="empty">Empty</p>
+          }
+        </section>
+      }
+    </div>
+  </div>
+
+  <details class="panel timeline">
+    <summary>Execution timeline</summary>
+    <ol>
+      @for (entry of trace().steps; track $index) {
+        <li>
+          <button
+            type="button"
+            (click)="seek($index)"
+            [attr.aria-current]="$index === position() ? 'step' : null"
+          >
+            {{ entry.stage }}{{ entry.line ? ' · Line ' + entry.line : '' }}
+          </button>
+        </li>
+      }
+    </ol>
+  </details>
+
+  <section class="panel verify" aria-labelledby="verify-title">
+    <h3 id="verify-title">Verify in your browser</h3>
+    <p>Run the selected example with real promises, microtasks, and a browser timer.</p>
+    <button type="button" (click)="run()" [disabled]="browserRunning()">Run in browser</button>
+    <div role="status">
+      @if (browserRunning()) {
+        <p>Running example…</p>
+      }
+      @if (browserOutput(); as result) {
+        <p>
+          Observed output <code>{{ result.join(' → ') }}</code>
+        </p>
+      }
+    </div>
+  </section>
+</section>
+<app-practice [questions]="questions" (mastered)="recordPractice()" />

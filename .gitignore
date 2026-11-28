@@ -8,3 +8,6 @@
 .env.*
 !.env.example
 .DS_Store
+/out-tsc/
+/.vscode/
+/npm-debug.log*
