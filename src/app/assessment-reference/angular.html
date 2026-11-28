@@ -1,0 +1,231 @@
+<article class="prose">
+  <h1>Angular 15 → 22 migration</h1>
+  <p class="lede">
+    Upgrade one major at a time. Treat the framework upgrade, rendering behavior, and optional
+    architecture changes as separate checkpoints so regressions are easier to isolate.
+  </p>
+  <nav class="panel" aria-label="On this page">
+    <ul>
+      <li><a href="/reference/angular-migration#versions">Version checkpoints</a></li>
+      <li>
+        <a href="/reference/angular-migration#rendering"
+          >Zone.js, zoneless scheduling, and OnPush</a
+        >
+      </li>
+      <li>
+        <a href="/reference/angular-migration#conversion"
+          >Move state to signals, or keep RxJS and push to the view</a
+        >
+      </li>
+      <li>
+        <a href="/reference/angular-migration#verification">Remove Zone.js and prove the upgrade</a>
+      </li>
+      <li><a href="/reference/angular-migration#sources">Official references</a></li>
+    </ul>
+  </nav>
+  <h2 id="versions">Version checkpoints</h2>
+  <p>
+    Start from a clean branch with a passing build and tests. Read the official Update Guide for
+    each source and target pair. Before each hop, select a compatible Node and TypeScript version
+    and check framework peer dependencies in Angular Material/CDK, builders, lint and component
+    libraries. Angular 22 requires TypeScript 6.0.x and a supported Node line such as Node 24.15 or
+    later in 24.x.
+  </p>
+  <pre
+    tabindex="0"
+    aria-label="First Angular upgrade command"
+  ><code>npx ng update @angular/core@16 @angular/cli@16
+# Build and test, then repeat individually for 17 through 22.
+# If applicable, run the corresponding Angular Material update at each hop.</code></pre>
+  <ol>
+    <li>
+      <strong>15 → 16.</strong> Run CLI migrations and audit legacy libraries that still rely on
+      ngcc. Signals and Angular RxJS interop first appeared here. Preserve existing behavior while
+      verifying DI, HTTP and routing.
+    </li>
+    <li>
+      <strong>16 → 17.</strong> Consider standalone bootstrapping and built-in template control flow
+      as separate changes. Write explicit <code>track</code> keys for <code>&#64;for</code>. Recheck
+      templates and lazy route behavior.
+    </li>
+    <li>
+      <strong>17 → 18.</strong> Review the application-builder migration, especially custom webpack,
+      styles and SSR. Zoneless was experimental in v18. Audit runtime dependencies before trying it.
+    </li>
+    <li>
+      <strong>18 → 19.</strong> Standalone becomes the default for components, directives and pipes.
+      Preserve <code>standalone: false</code> on declarations that stay in NgModules. Review signal
+      input migrations separately from runtime changes.
+    </li>
+    <li>
+      <strong>19 → 20.</strong> Stable <code>provideZonelessChangeDetection()</code> is available
+      starting in 20.2. Pilot it on an OnPush feature and migrate view notifications before removing
+      the polyfills.
+    </li>
+    <li>
+      <strong>20 → 21.</strong> Zoneless is the framework default. Check explicit Zone providers and
+      migration output before assuming a legacy app switched. Vitest is the CLI default for new
+      apps. Schedule Karma migration separately and review <code>fakeAsync</code> and timer tests.
+    </li>
+    <li>
+      <strong>21 → 22.</strong> OnPush is the component default. Inspect the migration’s
+      change-detection annotations for existing components and test before moving an intentionally
+      eager component to OnPush. Use <code>ChangeDetectionStrategy.Eager</code> on v22 when a
+      component intentionally needs eager checking. Check TypeScript 6 and peer dependency
+      compatibility.
+    </li>
+  </ol>
+  <p>
+    After each hop, verify a clean install, production build, unit and browser checks, primary
+    navigation, forms, network errors, and SSR/hydration if used. Commit each green hop. Fix
+    incompatible peers before continuing.
+  </p>
+
+  <h2 id="rendering">Zone.js, zoneless scheduling, and OnPush</h2>
+  <dl>
+    <dt>Zone.js scheduling</dt>
+    <dd>
+      Zone.js patches browser APIs such as timers and event handling. In the traditional setup,
+      Angular uses NgZone notifications to schedule change detection after asynchronous work. A
+      patched callback can trigger a pass even when it does not change displayed state.
+    </dd>
+    <dt>Zoneless scheduling</dt>
+    <dd>
+      Angular schedules checks from explicit framework notifications. Common examples include a
+      change to a template-read signal, a bound event, <code>markForCheck()</code>,
+      <code>ComponentRef.setInput()</code>, or an emission rendered by <code>AsyncPipe</code>.
+    </dd>
+    <dt>OnPush</dt>
+    <dd>
+      Determines whether Angular checks a subtree during change detection. A bound input change,
+      event in the subtree, template signal update, or explicit mark can make an OnPush view
+      eligible. OnPush works with both Zone.js and zoneless scheduling.
+    </dd>
+  </dl>
+  <p>
+    In an interview, separate <em>what schedules a pass</em> from
+    <em>what makes this view eligible</em>. A third-party callback that changes a plain field can
+    look correct in a Zone.js app and go stale after migration. Adding
+    <code>NgZone.run()</code> alone does not send a zoneless change notification.
+    <code>detectChanges()</code> checks a view immediately and is typically reserved for deliberate
+    local checks. <code>markForCheck()</code> marks the view for an Angular-managed check.
+  </p>
+
+  <h2 id="conversion">Move state to signals, or keep RxJS and push to the view</h2>
+  <h3>Signal for synchronous view state</h3>
+  <pre
+    tabindex="0"
+    aria-label="Migrate a callback to signal state"
+  ><code>// Before: an external callback writes a plain field.
+socket.onMessage(message =&gt; this.status = message.status);
+
+// After: the template reads status().
+readonly status = signal('offline');
+readonly connected = computed(() =&gt; this.status() === 'online');
+
+socket.onMessage(message =&gt; this.status.set(message.status));</code></pre>
+  <p>
+    Register the socket callback in the component lifecycle and remove it on destroy. Keep derived
+    state in <code>computed</code>, use <code>set</code> or <code>update</code> to write, and return
+    a new object when changing nested state. Signal equality defaults to <code>Object.is</code>.
+    Effects are for external side effects such as synchronizing with an imperative API. Avoid
+    copying state from one signal to another with an effect.
+  </p>
+  <h3>AsyncPipe for an Observable, or convert once with toSignal</h3>
+  <pre
+    tabindex="0"
+    aria-label="Observable to view code"
+  ><code>readonly rows$ = this.route.paramMap.pipe(
+  map(params =&gt; params.get('id')),
+  filter((id): id is string =&gt; id !== null),
+  distinctUntilChanged(),
+  switchMap(id =&gt; this.api.getRows(id))
+);
+
+// Option A: use rows$ | async in the template.
+// Option B: use rows() in the template.
+readonly rows = toSignal(this.rows$, &#123; initialValue: [] &#125;);</code></pre>
+  <p>
+    Choose one subscription when the source is cold. <code>toSignal</code> subscribes immediately,
+    cleans up with the injection context by default, and exposes the latest value. Use an initial
+    value or narrow <code>undefined</code> until the first emission. Use
+    <code>requireSync: true</code> only when the source guarantees a synchronous first value, such
+    as an active BehaviorSubject. An Observable error is thrown when its converted signal is read,
+    so handle expected failures upstream. <code>toObservable</code> exposes signal state as a stream
+    for RxJS operators, and rapid signal writes can coalesce after stabilization.
+  </p>
+  <h3>Explicit push for an existing plain field</h3>
+  <pre
+    tabindex="0"
+    aria-label="Explicit ChangeDetectorRef notification"
+  ><code>private readonly cdr = inject(ChangeDetectorRef);
+
+onExternalUpdate(name: string): void &#123;
+  this.name = name;
+  this.cdr.markForCheck();
+&#125;</code></pre>
+  <p>
+    Here “push” means making the view aware of incoming updates. It can mean
+    <code>AsyncPipe</code> or <code>markForCheck()</code>. <code>PushPipe</code> and
+    <code>rxPush</code> are third-party APIs. Check their rendering and scheduling contracts before
+    using them. Use <code>takeUntilDestroyed</code> for imperative subscriptions tied to a
+    component.
+  </p>
+
+  <h2 id="verification">Remove Zone.js and prove the upgrade</h2>
+  <ol>
+    <li>
+      Find <code>NgZone.onStable</code>, <code>onMicrotaskEmpty</code>, imperative subscriptions,
+      timers, socket callbacks, dynamically assigned component inputs, and form model writes.
+      Replace stability-driven DOM work with <code>afterNextRender</code> or
+      <code>afterEveryRender</code> where the target is render timing.
+    </li>
+    <li>
+      For reactive forms, checking <code>form.value</code> in a zoneless template may not refresh
+      after a programmatic update. Bridge <code>valueChanges</code> or <code>statusChanges</code> to
+      the view or call <code>markForCheck()</code>.
+    </li>
+    <li>
+      For SSR, use Angular’s <code>PendingTasks</code> for custom async work that must finish before
+      serialization. Ensure tasks are cleaned up on error too.
+    </li>
+    <li>
+      Confirm the app is using zoneless scheduling. Remove <code>zone.js</code> and
+      <code>zone.js/testing</code> from build and test polyfills and remove the dependency when no
+      consumer requires it.
+    </li>
+    <li>
+      Test an external callback, form patch, async error, dynamic input, route change and destroyed
+      subscription. Let Angular render via its notifications and use
+      <code>fixture.whenStable()</code> in targeted tests so a forced
+      <code>detectChanges()</code> cannot hide stale-view regressions.
+    </li>
+  </ol>
+  <details class="panel timeline">
+    <summary>Coding drill: a callback updates a nested object but the screen stays stale</summary>
+    <p>
+      Identify the two independent problems. The callback might send no render notification, and
+      reusing the same object might suppress input or signal change detection. Put UI state in a
+      template-read signal and return a new object along the changed path, or mark the existing
+      field update explicitly and provide new child input identity when needed.
+    </p>
+  </details>
+  <h2 id="sources">Official references</h2>
+  <ul>
+    <li>
+      <a href="https://angular.dev/update-guide">Angular Update Guide</a> and
+      <a href="https://angular.dev/reference/versions">version compatibility</a>
+    </li>
+    <li>
+      <a href="https://angular.dev/guide/zoneless">Zoneless Angular</a> and
+      <a href="https://angular.dev/guide/components/advanced-configuration"
+        >component change detection</a
+      >
+    </li>
+    <li>
+      <a href="https://angular.dev/ecosystem/rxjs-interop">Angular RxJS interop</a> and
+      <a href="https://angular.dev/reference/migrations">Angular migrations</a>
+    </li>
+  </ul>
+  <a class="button" routerLink="/learn/rxjs/subjects/docs">RxJS reference</a>
+</article>

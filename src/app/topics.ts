@@ -15,4 +15,11 @@ export const objectReferences = {
     'See which objects are shared, how mutations propagate, and what each copy actually creates.',
 };
 
-export const topics = [eventLoop, objectReferences];
+export const rxjsSubjects = {
+  id: 'rxjs/subjects',
+  category: 'RxJS',
+  title: 'Observables and Subjects',
+  heading: 'RxJS Observables and Subjects',
+  description: 'Compare subscriber timing, replay, completion, and errors using real RxJS streams.',
+};
+export const topics = [eventLoop, objectReferences, rxjsSubjects];

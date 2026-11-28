@@ -7,12 +7,15 @@
 - Event Loop documentation and three practice questions with immediate corrections.
 - Object References and Immutability lab, documentation, and four practice questions. The lab traces assignment, spread, structured cloning, and immutable updates using real JavaScript operations.
 
+- RxJS Observables and Subjects lab, documentation, six practice questions and coding-game drills.
+- Assessment references for Angular 15 → 22, Zone.js to zoneless migration, signal and Observable rendering, and TypeScript generics.
+
 ## Limits and next priorities
 
 - The simulation illustrates one script and one timer task source. Real browser scheduling can include multiple task queues and extra checkpoints.
 - The dashboard records completion and practice mastery. Detailed answer history, category statistics and mock examinations are future work.
-- Next module in the roadmap is RxJS Observables and Subjects.
+- Next module in the roadmap is RxJS higher-order mapping operators.
 
 ## Verification
 
-The production build, ESLint, Prettier, nine Vitest tests and four Chromium Playwright tests pass. The browser suite checks both log orders, all four object reference scenarios, keyboard stepping, practice feedback, progress persistence, and mobile layout and axe results in both themes.
+The production build, ESLint, Prettier, 12 Vitest tests and six Chromium Playwright tests pass. The browser suite checks both log orders, all four object reference scenarios, native RxJS replay and termination behavior, assessment navigation, keyboard stepping, practice feedback, progress persistence, and mobile layout and axe results in both themes.

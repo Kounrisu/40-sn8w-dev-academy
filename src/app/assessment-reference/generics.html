@@ -1,0 +1,170 @@
+<article class="prose">
+  <h1>TypeScript generics</h1>
+  <p class="lede">
+    A generic is a relationship between types. A caller chooses a type, often by inference, and
+    TypeScript carries that choice through parameters, return values, or members.
+  </p>
+
+  <nav class="panel" aria-label="On this page">
+    <ul>
+      <li>
+        <a href="/reference/typescript-generics#inference">Inference and explicit type arguments</a>
+      </li>
+      <li>
+        <a href="/reference/typescript-generics#constraints"
+          >Constraints, keyof and indexed access</a
+        >
+      </li>
+      <li><a href="/reference/typescript-generics#conditional">Conditional types and infer</a></li>
+      <li><a href="/reference/typescript-generics#rxjs">RxJS and Angular examples</a></li>
+      <li><a href="/reference/typescript-generics#drills">Coding-game drills</a></li>
+    </ul>
+  </nav>
+  <h2 id="inference">Inference and explicit type arguments</h2>
+  <pre
+    tabindex="0"
+    aria-label="Generic identity example"
+  ><code>function identity&lt;T&gt;(value: T): T &#123;
+  return value;
+&#125;
+
+const id = identity(42);             // T inferred from 42
+const count = identity&lt;number&gt;(42); // explicit T = number</code></pre>
+  <p>
+    The implementation must work for every permitted T. This preserves the relationship between
+    argument and result, whereas <code>any</code> bypasses checking and <code>unknown</code> loses
+    the specific return type until narrowed. Consider <code>T | undefined</code> when a function may
+    return no value.
+  </p>
+  <pre
+    tabindex="0"
+    aria-label="Generic input and output inference"
+  ><code>function project&lt;T, U&gt;(items: readonly T[], fn: (item: T) =&gt; U): U[] &#123;
+  return items.map(fn);
+&#125;
+
+const lengths = project(['a', 'bb'], text =&gt; text.length); // number[]</code></pre>
+
+  <h2 id="constraints">Constraints, keyof and indexed access</h2>
+  <pre
+    tabindex="0"
+    aria-label="Generic property access"
+  ><code>function get&lt;T extends object, K extends keyof T&gt;(object: T, key: K): T[K] &#123;
+  return object[key];
+&#125;
+
+const person = &#123; id: 1, name: 'Ada' &#125;;
+const name = get(person, 'name'); // string
+// get(person, 'age');          // compile-time error</code></pre>
+  <p>
+    <code>extends</code> constrains allowable type arguments. Here <code>keyof T</code> produces the
+    legal key union and <code>T[K]</code> selects the corresponding property type. A constraint
+    grants access to its members and still preserves the caller’s subtype. If T extends a type with
+    <code>length</code>, returning an arbitrary object with a length cannot safely satisfy a return
+    type of T.
+  </p>
+  <pre tabindex="0" aria-label="Generic type with default"><code>type Result&lt;T, E = Error&gt; =
+  | &#123; ok: true; value: T &#125;
+  | &#123; ok: false; error: E &#125;;
+
+function unwrap&lt;T&gt;(result: Result&lt;T&gt;): T &#123;
+  if (!result.ok) throw result.error;
+  return result.value;
+&#125;</code></pre>
+
+  <h2 id="conditional">Conditional types and infer</h2>
+  <pre
+    tabindex="0"
+    aria-label="Type inference inside a conditional type"
+  ><code>type Payload&lt;T&gt; = T extends Observable&lt;infer U&gt; ? U : never;
+type Example = Payload&lt;Observable&lt;number&gt;&gt;; // number
+
+type ToArray&lt;T&gt; = T extends unknown ? T[] : never;
+type Distributed = ToArray&lt;string | number&gt;; // string[] | number[]
+
+// Wrap both sides to test the union as a whole.
+type ToArrayWhole&lt;T&gt; = [T] extends [unknown] ? T[] : never;
+type Combined = ToArrayWhole&lt;string | number&gt;; // (string | number)[]</code></pre>
+  <p>
+    <code>infer</code> names a type found inside the pattern on the conditional’s right side.
+    Distributivity occurs for a naked type parameter on the left of <code>extends</code>. Tuple
+    wrapping avoids it.
+  </p>
+
+  <h2 id="rxjs">RxJS and Angular examples</h2>
+  <pre
+    tabindex="0"
+    aria-label="Angular and RxJS generics"
+  ><code>const current = new BehaviorSubject&lt;User | null&gt;(null);
+const names$: Observable&lt;string&gt; = current.pipe(
+  filter((user): user is User =&gt; user !== null),
+  map(user =&gt; user.name)
+);
+
+readonly user = signal&lt;User | null&gt;(null);
+readonly users$ = this.http.get&lt;User[]&gt;('/api/users');</code></pre>
+  <p>
+    <code>BehaviorSubject&lt;User | null&gt;</code> makes the seed and later user values legal. The
+    filter narrows the union before the map projects it to a string.
+    <code>http.get&lt;User[]&gt;</code> tells the compiler what shape to expect. It does not
+    validate the server response at runtime. Use <code>unknown</code> plus a runtime parser or type
+    guard when the shape is uncertain.
+  </p>
+  <p>
+    Generic parameters are erased at runtime. You cannot use <code>instanceof T</code> or
+    <code>new T()</code>. Pass a runtime constructor, factory, or validator when behavior depends on
+    the type.
+  </p>
+  <pre
+    tabindex="0"
+    aria-label="Constructor constraint example"
+  ><code>function create&lt;T&gt;(Constructor: new () =&gt; T): T &#123;
+  return new Constructor();
+&#125;</code></pre>
+
+  <h2 id="drills">Coding-game drills</h2>
+  <details class="panel timeline">
+    <summary>Implement pluck without losing the property type</summary>
+    <p>Given objects and a key, return exactly the array of corresponding property values.</p>
+    <pre
+      tabindex="0"
+      aria-label="Pluck solution"
+    ><code>function pluck&lt;T, K extends keyof T&gt;(items: readonly T[], key: K): T[K][] &#123;
+  return items.map(item =&gt; item[key]);
+&#125;</code></pre>
+  </details>
+  <details class="panel timeline">
+    <summary>Explain why T can be less safe than unknown</summary>
+    <p>
+      A function returning <code>JSON.parse(text) as T</code> lets callers request any type and
+      performs no validation. A safer generic boundary accepts
+      <code>parse: (value: unknown) =&gt; T</code> and passes the parsed JSON through it. The parser
+      establishes the runtime guarantee and provides an inference site for T.
+    </p>
+  </details>
+  <details class="panel timeline">
+    <summary>Infer a callback result</summary>
+    <p>
+      Type a wrapper that accepts a callback, preserves its argument tuple and returns its result.
+      Use a parameter for each relationship.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Generic callback wrapper"
+    ><code>function wrap&lt;Args extends unknown[], R&gt;(fn: (...args: Args) =&gt; R) &#123;
+  return (...args: Args): R =&gt; fn(...args);
+&#125;</code></pre>
+  </details>
+  <p>
+    Read the
+    <a href="https://www.typescriptlang.org/docs/handbook/2/generics.html"
+      >TypeScript generics handbook</a
+    >
+    and the
+    <a href="https://www.typescriptlang.org/docs/handbook/2/conditional-types.html"
+      >conditional types guide</a
+    >
+    for the formal examples.
+  </p>
+  <a class="button" routerLink="/learn/rxjs/subjects/docs">RxJS reference</a>
+</article>

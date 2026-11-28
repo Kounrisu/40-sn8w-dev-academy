@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { eventLoop, objectReferences } from './topics';
+import { eventLoop, objectReferences, rxjsSubjects } from './topics';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', loadComponent: () => import('./home').then((m) => m.Home) },
@@ -39,6 +39,34 @@ export const routes: Routes = [
           import('./object-references/documentation').then((m) => m.Documentation),
       },
     ],
+  },
+  {
+    path: 'learn/' + rxjsSubjects.id,
+    data: { topicId: rxjsSubjects.id },
+    loadComponent: () => import('./shared/topic').then((m) => m.Topic),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'lab' },
+      {
+        path: 'lab',
+        title: 'RxJS Subjects Lab | SN8W Dev Academy',
+        loadComponent: () => import('./rxjs-subjects/lab').then((m) => m.Lab),
+      },
+      {
+        path: 'docs',
+        title: 'RxJS Subjects Documentation | SN8W Dev Academy',
+        loadComponent: () => import('./rxjs-subjects/documentation').then((m) => m.Documentation),
+      },
+    ],
+  },
+  {
+    path: 'reference/angular-migration',
+    title: 'Angular 15 to 22 | SN8W Dev Academy',
+    loadComponent: () => import('./assessment-reference/angular').then((m) => m.AngularMigration),
+  },
+  {
+    path: 'reference/typescript-generics',
+    title: 'TypeScript Generics | SN8W Dev Academy',
+    loadComponent: () => import('./assessment-reference/generics').then((m) => m.Generics),
   },
   { path: '**', redirectTo: '' },
 ];

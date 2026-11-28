@@ -1,0 +1,174 @@
+<section aria-labelledby="subjects-lab">
+  <h2 id="subjects-lab">Interactive Lab</h2>
+  <p>
+    Run the same actions against four real RxJS subjects. The numbered marbles show the step at
+    which each subscriber received a value or terminal notification.
+  </p>
+  <div class="panel lab-controls">
+    <div class="actions">
+      <label
+        >Scenario
+        <select #scenarioSelect (change)="scenario(+scenarioSelect.value)">
+          @for (example of scenarios; track example.title) {
+            <option [value]="$index">{{ example.title }}</option>
+          }
+          <option value="-1">Free exploration</option>
+        </select>
+      </label>
+      <label
+        >BehaviorSubject seed
+        <select #seedSelect [value]="seed()" (change)="seed.set(+seedSelect.value)">
+          <option value="0">0</option>
+          <option value="10">10</option>
+          <option value="99">99</option>
+        </select>
+      </label>
+      <label
+        >Replay buffer
+        <select #bufferSelect [value]="buffer()" (change)="buffer.set(+bufferSelect.value)">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions playback" role="group" aria-label="Playback controls">
+      <button
+        type="button"
+        class="primary"
+        [disabled]="!playing() && position() >= actions().length"
+        (click)="playing() ? pause() : play()"
+      >
+        {{ playing() ? 'Pause' : 'Play' }}
+      </button>
+      <button type="button" (click)="seek(position() - 1)" [disabled]="position() === 0">
+        Previous step
+      </button>
+      <button
+        type="button"
+        (click)="seek(position() + 1)"
+        [disabled]="position() >= actions().length"
+      >
+        Next step
+      </button>
+      <button type="button" (click)="scenario(+scenarioSelect.value)">Reset</button>
+    </div>
+    <div class="step-note" role="status">
+      <strong>Step {{ position() }} of {{ actions().length }}</strong>
+      @if (applied().at(-1); as current) {
+        <p>{{ actionLabel(current) }}</p>
+      }
+    </div>
+    <details class="timeline">
+      <summary>Action timeline</summary>
+      <ol>
+        @for (action of actions(); track $index) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-current]="position() === $index + 1 ? 'step' : null"
+              (click)="seek($index + 1)"
+            >
+              {{ actionLabel(action) }}
+            </button>
+          </li>
+        }
+      </ol>
+    </details>
+  </div>
+
+  <section class="panel experiment" aria-labelledby="experiment-title">
+    <h3 id="experiment-title">Run an action</h3>
+    <p>
+      Manual actions replace any steps ahead of your current position. After completion or error,
+      subscribe a new observer to inspect what it receives.
+    </p>
+    <div class="actions">
+      <label
+        >Subscriber
+        <select
+          #observerSelect
+          [value]="observer()"
+          (change)="selectObserver(observerSelect.value)"
+        >
+          @for (id of observers; track id) {
+            <option [value]="id">{{ id }}</option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        [disabled]="observerState() !== 'Not subscribed'"
+        (click)="record({ type: 'subscribe', observer: observer() })"
+      >
+        Subscribe
+      </button>
+      <button
+        type="button"
+        [disabled]="observerState() !== 'Subscribed'"
+        (click)="record({ type: 'unsubscribe', observer: observer() })"
+      >
+        Unsubscribe
+      </button>
+      <label
+        >Value
+        <input #number type="number" [value]="value()" (input)="value.set(number.valueAsNumber)" />
+      </label>
+      <button
+        type="button"
+        [disabled]="ended() || !validValue()"
+        (click)="record({ type: 'next', value: value() })"
+      >
+        Emit value
+      </button>
+      <button type="button" [disabled]="ended()" (click)="record({ type: 'complete' })">
+        Complete
+      </button>
+      <button type="button" [disabled]="ended()" (click)="record({ type: 'error' })">
+        Send error
+      </button>
+    </div>
+  </section>
+
+  <div class="subject-grid">
+    @for (subject of comparison(); track subject.name) {
+      <section class="panel subject" [attr.aria-label]="subject.name">
+        <h3>{{ subject.name }}</h3>
+        <p class="muted">{{ subject.note }}</p>
+        @for (row of subject.rows; track row.id) {
+          <div class="subscriber">
+            <h4>
+              Subscriber {{ row.id }} <span>{{ row.state }}</span>
+            </h4>
+            @if (row.notifications.length) {
+              <ol class="marbles" [attr.aria-label]="'Notifications for subscriber ' + row.id">
+                @for (item of row.notifications; track $index) {
+                  <li [class.terminal]="item.kind !== 'value'">
+                    <span class="marble">{{ item.label }}</span><small>Step {{ item.step }}</small>
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="muted">No notifications</p>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+
+  <section class="panel experiment" aria-labelledby="cold-title">
+    <h3 id="cold-title">Cold Observable comparison</h3>
+    <p>
+      Each subscription to <code>defer(() =&gt; of(++runs))</code> runs the factory independently.
+      Compare that with the shared producer in the subjects above.
+    </p>
+    <button type="button" (click)="compareCold()">Run two cold subscriptions</button>
+    <div role="status">
+      @for (line of cold(); track line) {
+        <p>{{ line }}</p>
+      }
+    </div>
+  </section>
+</section>
+<app-practice [questions]="questions" (mastered)="mastered()" />

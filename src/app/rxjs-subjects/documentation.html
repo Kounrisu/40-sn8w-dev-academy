@@ -1,0 +1,236 @@
+<div class="docs-layout">
+  <nav class="panel toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a [href]="path + '#execution'">Observable execution</a></li>
+      <li><a [href]="path + '#subjects'">Subject cheat sheet</a></li>
+      <li><a [href]="path + '#operators'">Operator decisions</a></li>
+      <li><a [href]="path + '#angular'">Angular examples</a></li>
+      <li><a [href]="path + '#drills'">Coding-game drills</a></li>
+      <li><a [href]="path + '#sources'">References</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h2>Documentation</h2>
+    <p>
+      For any output-order question, mark when each observer subscribes, list the producer’s
+      actions, apply the replay rule, then apply completion, error, and teardown.
+    </p>
+
+    <h3 id="execution">Observable execution</h3>
+    <dl>
+      <dt>Observable&lt;T&gt;</dt>
+      <dd>
+        A subscribable source of values of type T. It may emit zero or more values, terminate with
+        either completion or error, or stay active indefinitely.
+      </dd>
+      <dt>Observer</dt>
+      <dd>
+        The consumer callbacks <code>next</code>, <code>error</code>, and <code>complete</code>.
+        Returning a transformed value from <code>subscribe</code> has no effect on the stream.
+        Transform with <code>map</code>.
+      </dd>
+      <dt>Subscription</dt>
+      <dd>
+        The handle returned by subscribe. Unsubscribing disposes that observer’s execution or
+        connection. Explicit cancellation does not call its <code>complete</code> callback. Use
+        <code>finalize</code> for cleanup on completion, error, or unsubscription.
+      </dd>
+      <dt>Cold producer</dt>
+      <dd>
+        Each independent subscription starts its own producer, as with
+        <code>defer(() =&gt; of(++runs))</code> or an Angular HTTP request Observable. Two
+        subscriptions can mean two requests.
+      </dd>
+      <dt>Hot producer</dt>
+      <dd>
+        The producer exists independently of a particular subscription. An event can occur with
+        nobody listening. A Subject multicasts pushes to its active observers.
+      </dd>
+    </dl>
+    <p>
+      Synchronous and asynchronous delivery are separate from hot and cold.
+      <code>of(1, 2)</code> emits before <code>subscribe</code> returns. <code>interval</code> is
+      cold and asynchronous by default. A direct call to <code>subject.next(value)</code> invokes
+      active observer callbacks synchronously unless a boundary such as a scheduling operator
+      changes delivery.
+    </p>
+    <pre tabindex="0" aria-label="Cold Observable example"><code>let runs = 0;
+const cold$ = defer(() =&gt; of(++runs));
+cold$.subscribe(console.log); // 1
+cold$.subscribe(console.log); // 2</code></pre>
+
+    <h3 id="subjects">Subject cheat sheet</h3>
+    <p>
+      <code>Subject&lt;T&gt;</code> is both a producer-facing Observer and a consumer-facing
+      Observable. Keep a writable subject private, expose <code>asObservable()</code>, and update it
+      through named service methods.
+    </p>
+    <dl>
+      <dt>Subject</dt>
+      <dd>
+        Use for live events. A new observer sees future values. After termination it receives only
+        the terminal notification.
+      </dd>
+      <dt>BehaviorSubject</dt>
+      <dd>
+        Use for current state with a meaningful initial value. An active subscription immediately
+        receives the latest value or the seed. A subscriber joining after completion or error
+        receives the terminal notification only.
+      </dd>
+      <dt>ReplaySubject</dt>
+      <dd>
+        Use for bounded history. A new subscriber gets retained items oldest first, even after
+        completion or error, followed by the terminal notification when applicable. Specify a count,
+        a time window, or both to limit memory.
+      </dd>
+      <dt>AsyncSubject</dt>
+      <dd>
+        Use when only the final value on successful completion matters. Active observers and
+        observers joining after successful completion receive the last value and completion. Empty
+        completion sends completion alone. Error sends no retained value.
+      </dd>
+    </dl>
+    <p>
+      In the default lab, B joins after 1, 2, 3. B immediately sees nothing from Subject, 3 from
+      BehaviorSubject, 2 and 3 from ReplaySubject(2), and nothing from AsyncSubject. After 4 and
+      completion, C gets completion from Subject and BehaviorSubject, 3 and 4 then completion from
+      ReplaySubject(2), and 4 then completion from AsyncSubject.
+    </p>
+
+    <h3 id="operators">Operator decisions</h3>
+    <dl>
+      <dt>Transform and filter</dt>
+      <dd>
+        <code>map</code> changes the values, <code>filter</code> chooses which values pass, and
+        <code>tap</code> observes them for side effects.
+      </dd>
+      <dt>switchMap</dt>
+      <dd>
+        Keep the latest inner subscription. Use for typeahead or changing route IDs. Unsubscription
+        stops delivery from the old inner and can cancel an in-flight HTTP request. It cannot undo
+        an already committed server write.
+      </dd>
+      <dt>mergeMap</dt>
+      <dd>
+        Run inner subscriptions concurrently. Use for independent work. Results can arrive out of
+        order and concurrency can be capped.
+      </dd>
+      <dt>concatMap</dt>
+      <dd>
+        Queue inner work, one at a time, in source order. An inner that never completes blocks the
+        queue.
+      </dd>
+      <dt>exhaustMap</dt>
+      <dd>Ignore new triggers while one inner is active. Use for a submit button while saving.</dd>
+      <dt>combineLatest vs forkJoin vs zip</dt>
+      <dd>
+        <code>combineLatest</code> needs a first value from each input and then reacts to updates.
+        <code>forkJoin</code> waits for all inputs to complete and needs a value from each for a
+        combined result. <code>zip</code> pairs corresponding emissions in order.
+      </dd>
+      <dt>share vs shareReplay</dt>
+      <dd>
+        <code>share</code> shares one active subscription without replay by default.
+        <code>shareReplay(&#123; bufferSize: 1, refCount: true &#125;)</code> also caches the last
+        value for late subscribers. Understand completion and reset behavior before using it as a
+        cache.
+      </dd>
+    </dl>
+    <p>
+      For a search stream, put <code>catchError</code> inside the <code>switchMap</code> inner
+      stream so a failed request can recover while future terms remain active. Outer
+      <code>catchError</code> replaces the whole failing chain. Prefer composing streams over
+      subscribing inside a subscription.
+    </p>
+
+    <h3 id="angular">Angular examples</h3>
+    <pre
+      tabindex="0"
+      aria-label="Angular search pipeline"
+    ><code>readonly results$ = this.query.valueChanges.pipe(
+  map(query =&gt; query.trim()),
+  debounceTime(250),
+  distinctUntilChanged(),
+  switchMap(query =&gt;
+    query
+      ? this.api.search(query).pipe(catchError(() =&gt; of([])))
+      : of([])
+  )
+);</code></pre>
+    <p>
+      Use a non-nullable form control for this example. Bind with <code>results$ | async</code> or
+      convert once with <code>toSignal(results$, &#123; initialValue: [] &#125;)</code>. The async
+      pipe marks the view when values arrive and handles teardown. Signals suit synchronous view
+      state. Keep cancellation, timing and event composition in RxJS. Use
+      <code>takeUntilDestroyed</code> for imperative subscriptions that outlive a single action, and
+      handle errors where recovery belongs.
+    </p>
+
+    <h3 id="drills">Coding-game drills</h3>
+    <details class="panel timeline">
+      <summary>Predict synchronous order</summary>
+      <p>
+        What does
+        <code>console.log('A'); of(1).subscribe(console.log); console.log('B')</code> print?
+      </p>
+      <p>
+        <strong>Answer</strong> A, 1, B. The subscription delivers synchronously. Try an
+        asynchronous scheduler for contrast.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Implement a current-user store with a typed stream</summary>
+      <p>
+        Keep the write API private, start without a user, and immediately inform a new subscriber of
+        the current state.
+      </p>
+      <pre
+        tabindex="0"
+        aria-label="Current-user store solution"
+      ><code>private readonly current = new BehaviorSubject&lt;User | null&gt;(null);
+readonly current$ = this.current.asObservable();
+
+setUser(user: User | null): void &#123;
+  this.current.next(user);
+&#125;</code></pre>
+    </details>
+    <details class="panel timeline">
+      <summary>Choose a mapping operator for writes</summary>
+      <p>Every save must execute in input order. What happens if one save fails?</p>
+      <p>
+        <strong>Answer</strong> Use <code>concatMap</code>. If later saves should continue, handle
+        the error inside each inner save and return an Observable that completes. An unhandled error
+        terminates the outer chain.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Explain duplicate requests and teardown</summary>
+      <p>
+        Two async pipes subscribe to the same cold HTTP Observable. Explain the duplicate calls and
+        give two fixes.
+      </p>
+      <p>
+        <strong>Answer</strong> Each subscription starts a request. Bind once with
+        <code>&#64;if (result$ | async; as result)</code> when the template can share the value, or
+        explicitly share/cache the stream when multiple consumers need it. Check the lifecycle and
+        stale-data policy.
+      </p>
+    </details>
+
+    <h3 id="sources">References</h3>
+    <ul>
+      <li><a href="https://rxjs.dev/guide/observable">RxJS Observable guide</a></li>
+      <li><a href="https://rxjs.dev/guide/subject">RxJS Subject guide</a></li>
+      <li><a href="https://rxjs.dev/api/index/class/AsyncSubject">RxJS AsyncSubject API</a></li>
+      <li>
+        <a href="https://angular.dev/ecosystem/rxjs-interop">Angular RxJS and signal interop</a>
+      </li>
+    </ul>
+    <div class="actions">
+      <a class="button primary" routerLink="../lab">Open Interactive Lab</a>
+      <a class="button" routerLink="/reference/angular-migration">Angular migration notes</a>
+      <a class="button" routerLink="/reference/typescript-generics">TypeScript generics</a>
+    </div>
+  </article>
+</div>
