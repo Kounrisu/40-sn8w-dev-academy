@@ -1,6 +1,6 @@
 # SN8W Dev Academy
 
-SN8W Dev Academy pairs interactive software engineering labs with technical documentation and practice questions. The catalogue covers the JavaScript event loop, object references and immutability, RxJS Observables and Subjects, RxJS higher-order mapping, and Angular Signals.
+SN8W Dev Academy pairs interactive software engineering labs with technical documentation and practice questions. The catalogue covers the JavaScript event loop, object references and immutability, RxJS Observables and Subjects, RxJS higher-order mapping, Angular Signals, and Angular Change Detection and OnPush.
 
 ## Run locally
 
@@ -31,6 +31,7 @@ Use the sidebar search to find labs and jump to matching documentation sections 
 - [RxJS HTTP Request Lab](http://localhost:4200/learn/rxjs/higher-order-mapping/lab) and [operator decision guide and drills](http://localhost:4200/learn/rxjs/higher-order-mapping/docs)
 - [RxJS Subjects lab](http://localhost:4200/learn/rxjs/subjects/lab) and [RxJS documentation and coding-game drills](http://localhost:4200/learn/rxjs/subjects/docs)
 - [Angular Signals lab](http://localhost:4200/learn/angular/signals/lab) and [Signals documentation and drills](http://localhost:4200/learn/angular/signals/docs)
+- [Angular Change Detection lab](http://localhost:4200/learn/angular/change-detection/lab) and [OnPush documentation and drills](http://localhost:4200/learn/angular/change-detection/docs)
 - [Angular 15 → 22 migration reference](http://localhost:4200/reference/angular-migration)
 - [TypeScript generics reference](http://localhost:4200/reference/typescript-generics)
 

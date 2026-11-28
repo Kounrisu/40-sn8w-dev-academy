@@ -37,4 +37,19 @@ export const angularSignals = {
   heading: 'Angular Signals',
   description: 'Inspect writable signals, lazy computed values, effects, and dynamic dependencies.',
 };
-export const topics = [eventLoop, objectReferences, rxjsSubjects, rxjsMapping, angularSignals];
+export const angularChangeDetection = {
+  id: 'angular/change-detection',
+  category: 'Angular',
+  title: 'Change Detection and OnPush',
+  heading: 'Angular Change Detection and OnPush',
+  description:
+    'Compare Eager (legacy Default) and OnPush with input identity, events, signals, AsyncPipe, and markForCheck.',
+};
+export const topics = [
+  eventLoop,
+  objectReferences,
+  rxjsSubjects,
+  rxjsMapping,
+  angularSignals,
+  angularChangeDetection,
+];

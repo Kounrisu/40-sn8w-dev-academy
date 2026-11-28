@@ -1,5 +1,12 @@
 import { Routes } from '@angular/router';
-import { angularSignals, eventLoop, objectReferences, rxjsMapping, rxjsSubjects } from './topics';
+import {
+  angularChangeDetection,
+  angularSignals,
+  eventLoop,
+  objectReferences,
+  rxjsMapping,
+  rxjsSubjects,
+} from './topics';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', loadComponent: () => import('./home').then((m) => m.Home) },
@@ -91,6 +98,25 @@ export const routes: Routes = [
         path: 'docs',
         title: 'Angular Signals Documentation | SN8W Dev Academy',
         loadComponent: () => import('./angular-signals/documentation').then((m) => m.Documentation),
+      },
+    ],
+  },
+  {
+    path: 'learn/' + angularChangeDetection.id,
+    data: { topicId: angularChangeDetection.id },
+    loadComponent: () => import('./shared/topic').then((m) => m.Topic),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'lab' },
+      {
+        path: 'lab',
+        title: 'Angular Change Detection Lab | SN8W Dev Academy',
+        loadComponent: () => import('./angular-change-detection/lab').then((m) => m.Lab),
+      },
+      {
+        path: 'docs',
+        title: 'Angular Change Detection Documentation | SN8W Dev Academy',
+        loadComponent: () =>
+          import('./angular-change-detection/documentation').then((m) => m.Documentation),
       },
     ],
   },

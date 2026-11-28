@@ -1,0 +1,235 @@
+<div class="docs-layout">
+  <nav class="panel toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a [href]="path + '#strategies'">Default, Eager, and OnPush</a></li>
+      <li><a [href]="path + '#tree'">Input identity and event scope</a></li>
+      <li><a [href]="path + '#notifications'">Signals, AsyncPipe, and markForCheck</a></li>
+      <li><a [href]="path + '#zoneless'">Zone.js and zoneless scheduling</a></li>
+      <li><a [href]="path + '#debugging'">Debugging and performance</a></li>
+      <li><a [href]="path + '#drills'">Coding-game drills</a></li>
+      <li><a [href]="path + '#references'">References</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h2>Documentation</h2>
+    <p>
+      For any change-detection question, ask what schedules Angular, whether traversal reaches the
+      view, and what makes the view eligible to refresh. Then compare the current binding values
+      with what the DOM last rendered.
+    </p>
+
+    <h3 id="strategies">Default, Eager, and OnPush</h3>
+    <p>
+      Angular evaluates template bindings during a view refresh. It updates the DOM when binding
+      values differ. A template can be checked without causing any DOM writes.
+    </p>
+    <dl>
+      <dt>Eager</dt>
+      <dd>
+        Refreshes eagerly when Angular’s traversal reaches the view in a pass that checks eager
+        views. A targeted zoneless update can traverse only the relevant branch. Eager also does not
+        bypass a skipped ancestor.
+      </dd>
+      <dt>OnPush</dt>
+      <dd>
+        Lets Angular skip a clean view and its subtree. An input binding change, a local or
+        descendant event, a template signal update, or an explicit mark can make it eligible.
+        Detached views have separate rules.
+      </dd>
+    </dl>
+    <p>
+      In older Angular versions, the eager behavior was named
+      <code>ChangeDetectionStrategy.Default</code> and was the component default. In Angular 22,
+      <code>ChangeDetectionStrategy.Eager</code> is the current name, <code>Default</code> remains a
+      deprecated alias, and new components default to OnPush. Check the component’s annotations when
+      reading migrated code.
+    </p>
+
+    <h3 id="tree">Input identity and event scope</h3>
+    <p>
+      For an object bound to a child input, mutating a nested field preserves the object identity.
+      If the parent’s click schedules a check, an Eager child that Angular reaches can read the
+      updated property while a clean OnPush sibling stays stale. Replacing the object changes the
+      binding and makes the OnPush child eligible.
+    </p>
+    <pre
+      tabindex="0"
+      aria-label="Same-reference mutation and immutable input replacement"
+    ><code>// Same input reference.
+this.profile().visits++;
+
+// Replace the outer object referenced by the child input.
+this.profile.update(p =&gt; (&#123; ...p, visits: p.visits + 1 &#125;));</code></pre>
+    <p>
+      Events in an OnPush child can refresh that child and its ancestors. A clean OnPush sibling may
+      still be skipped. A click can expose an earlier mutation that had left an OnPush view stale.
+      That delayed appearance is a clue to inspect reference identity and notification scope.
+    </p>
+    <p>
+      For a dynamically created component, prefer <code>ComponentRef.setInput()</code> to assigning
+      an input field directly. The API participates in Angular’s input update and notification path.
+    </p>
+
+    <h3 id="notifications">Signals, AsyncPipe, and markForCheck</h3>
+    <dl>
+      <dt>Signal read in the template</dt>
+      <dd>
+        Angular records the view as a consumer. Updating the signal to a different value can
+        schedule a refresh of that view. Mutating an object and setting the same reference can
+        suppress notification.
+      </dd>
+      <dt>AsyncPipe</dt>
+      <dd>
+        Subscribes to an Observable or follows a Promise, exposes the latest value, and marks its
+        view when a new asynchronous value arrives. It disposes its subscription when the view is
+        destroyed and switches when its input stream reference changes.
+      </dd>
+      <dt>markForCheck()</dt>
+      <dd>
+        Marks the view for an Angular-managed check. Call it after a plain-field write from an
+        external callback, or prefer a template-read signal when the field represents reactive
+        state.
+      </dd>
+      <dt>detectChanges()</dt>
+      <dd>
+        Checks the view and its children immediately. Reserve it for deliberate local checks, such
+        as a detached subtree with manually controlled refreshes. Marking a detached view does not
+        reattach it.
+      </dd>
+    </dl>
+    <pre
+      tabindex="0"
+      aria-label="Three notification patterns"
+    ><code>readonly status = signal('idle');
+readonly status$ = this.store.status$;
+private readonly cdr = inject(ChangeDetectorRef);
+
+// Template reads status().
+onSignalMessage(status: string) &#123; this.status.set(status); &#125;
+
+// Template uses status$ | async. Bind once if the source is cold.
+
+// For an existing plain field:
+onPlainMessage(status: string) &#123;
+  this.plainStatus = status;
+  this.cdr.markForCheck();
+&#125;</code></pre>
+    <p>
+      A stable Observable input can emit repeatedly and update the child through AsyncPipe. The
+      pipe’s notification comes from the emission, while a normal bound input update comes from a
+      changed input value.
+    </p>
+
+    <h3 id="zoneless">Zone.js and zoneless scheduling</h3>
+    <p>
+      Zone.js traditionally patches async APIs and gives Angular scheduling cues. Zoneless Angular
+      schedules from framework notifications such as bound events, signal writes seen by views,
+      AsyncPipe, and <code>markForCheck()</code>. The lab uses the app’s zoneless configuration. Its
+      three callback actions send the notification after the initiating click, so the click itself
+      does not account for the resulting child state.
+    </p>
+    <p>
+      A callback that changes only a plain field can leave a zoneless UI stale. Adding an eager
+      strategy alone gives no scheduling notification. For programmatic reactive form writes, bridge
+      form streams to the template or explicitly request a check if the update needs one.
+    </p>
+
+    <h3 id="debugging">Debugging and performance</h3>
+    <ol>
+      <li>
+        Confirm that the producer ran and that the observable emitted or signal changed. Check for
+        swallowed errors and same-reference writes.
+      </li>
+      <li>
+        Identify the specific consumer. Check whether the view reads the signal, uses AsyncPipe,
+        receives a new input reference, or is explicitly marked.
+      </li>
+      <li>
+        Inspect ancestors and detached views. A change in one branch does not make clean siblings
+        eligible.
+      </li>
+      <li>
+        Use Angular DevTools to profile refreshes. Avoid expensive template methods and repeated
+        cold subscriptions. The lab’s template probe is instrumentation, and production templates
+        should avoid side effects during evaluation.
+      </li>
+      <li>
+        In regression tests, exercise the real event or async notification and wait for Angular to
+        stabilize. Forcing <code>fixture.detectChanges()</code> can hide a missing notification.
+      </li>
+    </ol>
+
+    <h3 id="drills">Coding-game drills</h3>
+    <details class="panel timeline">
+      <summary>Predict the stale sibling</summary>
+      <p>
+        Both children show zero visits. The parent mutates the shared profile to one visit, then you
+        click inside the OnPush child. Predict both screens after each action.
+      </p>
+      <p>
+        <strong>Answer</strong> The Eager view shows one on the parent event, while the clean OnPush
+        view can still show zero. The child click makes OnPush eligible and it reads the same shared
+        object’s current property.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Fix a zoneless socket callback</summary>
+      <p>
+        A socket callback writes a plain field and the template stays stale. Show two fixes and
+        explain why each schedules a refresh.
+      </p>
+      <p>
+        <strong>Answer</strong> Write to a signal that the template reads, or write the field and
+        call <code>markForCheck()</code>. Both supply Angular a notification. Clean up the socket
+        subscription on destroy.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Render a stable Observable input with OnPush</summary>
+      <p>
+        A parent passes the same Observable object for the component’s lifetime. Implement a child
+        that reflects each emission and unsubscribes on teardown.
+      </p>
+      <p>
+        <strong>Answer</strong> Expose the Observable input and use AsyncPipe in the template. It
+        tracks the subscription and marks the child for check when emissions arrive.
+      </p>
+    </details>
+    <details class="panel timeline">
+      <summary>Diagnose a test that hides a stale view</summary>
+      <p>
+        A test manually calls <code>fixture.detectChanges()</code> after a third-party callback and
+        passes. Production remains stale. What should the test exercise instead?
+      </p>
+      <p>
+        <strong>Answer</strong> Wait for scheduled work with <code>fixture.whenStable()</code> after
+        triggering the real callback, and assert on the rendered output. Add a template signal
+        update or explicit mark to the implementation so the test matches production behavior.
+      </p>
+    </details>
+
+    <h3 id="references">References</h3>
+    <ul>
+      <li>
+        <a href="https://angular.dev/guide/components/advanced-configuration"
+          >Angular component strategies</a
+        >
+      </li>
+      <li>
+        <a href="https://angular.dev/best-practices/skipping-subtrees"
+          >Skipping component subtrees</a
+        >
+      </li>
+      <li><a href="https://angular.dev/guide/zoneless">Zoneless Angular</a></li>
+      <li>
+        <a href="https://angular.dev/api/common/AsyncPipe">AsyncPipe API</a> and
+        <a href="https://angular.dev/api/core/ChangeDetectorRef">ChangeDetectorRef API</a>
+      </li>
+    </ul>
+    <div class="actions">
+      <a class="button primary" routerLink="../lab">Open Change Detection Lab</a>
+      <a class="button" routerLink="/reference/angular-migration">Angular migration guide</a>
+    </div>
+  </article>
+</div>

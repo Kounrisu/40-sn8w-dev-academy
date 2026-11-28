@@ -246,6 +246,62 @@ export const documentationIndex = [
     "text": "Angular Signals guide Angular effect API and scheduling Angular zoneless guide Signal and RxJS interop Open Signals Lab Angular migration guide"
   },
   {
+    "page": "Angular Change Detection and OnPush",
+    "path": "/learn/angular/change-detection/docs",
+    "anchor": "",
+    "title": "Overview",
+    "text": "Documentation For any change-detection question, ask what schedules Angular, whether traversal reaches the view, and what makes the view eligible to refresh. Then compare the current binding values with what the DOM last rendered."
+  },
+  {
+    "page": "Angular Change Detection and OnPush",
+    "path": "/learn/angular/change-detection/docs",
+    "anchor": "strategies",
+    "title": "Default, Eager, and OnPush",
+    "text": "Angular evaluates template bindings during a view refresh. It updates the DOM when binding values differ. A template can be checked without causing any DOM writes. Eager Refreshes eagerly when Angular’s traversal reaches the view in a pass that checks eager views. A targeted zoneless update can traverse only the relevant branch. Eager also does not bypass a skipped ancestor. OnPush Lets Angular skip a clean view and its subtree. An input binding change, a local or descendant event, a template signal update, or an explicit mark can make it eligible. Detached views have separate rules. In older Angular versions, the eager behavior was named ChangeDetectionStrategy.Default and was the component default. In Angular 22, ChangeDetectionStrategy.Eager is the current name, Default remains a deprecated alias, and new components default to OnPush. Check the component’s annotations when reading migrated code."
+  },
+  {
+    "page": "Angular Change Detection and OnPush",
+    "path": "/learn/angular/change-detection/docs",
+    "anchor": "tree",
+    "title": "Input identity and event scope",
+    "text": "For an object bound to a child input, mutating a nested field preserves the object identity. If the parent’s click schedules a check, an Eager child that Angular reaches can read the updated property while a clean OnPush sibling stays stale. Replacing the object changes the binding and makes the OnPush child eligible. // Same input reference. this.profile().visits++; // Replace the outer object referenced by the child input. this.profile.update(p => ({ ...p, visits: p.visits + 1 })); Events in an OnPush child can refresh that child and its ancestors. A clean OnPush sibling may still be skipped. A click can expose an earlier mutation that had left an OnPush view stale. That delayed appearance is a clue to inspect reference identity and notification scope. For a dynamically created component, prefer ComponentRef.setInput() to assigning an input field directly. The API participates in Angular’s input update and notification path."
+  },
+  {
+    "page": "Angular Change Detection and OnPush",
+    "path": "/learn/angular/change-detection/docs",
+    "anchor": "notifications",
+    "title": "Signals, AsyncPipe, and markForCheck",
+    "text": "Signal read in the template Angular records the view as a consumer. Updating the signal to a different value can schedule a refresh of that view. Mutating an object and setting the same reference can suppress notification. AsyncPipe Subscribes to an Observable or follows a Promise, exposes the latest value, and marks its view when a new asynchronous value arrives. It disposes its subscription when the view is destroyed and switches when its input stream reference changes. markForCheck() Marks the view for an Angular-managed check. Call it after a plain-field write from an external callback, or prefer a template-read signal when the field represents reactive state. detectChanges() Checks the view and its children immediately. Reserve it for deliberate local checks, such as a detached subtree with manually controlled refreshes. Marking a detached view does not reattach it. readonly status = signal('idle'); readonly status$ = this.store.status$; private readonly cdr = inject(ChangeDetectorRef); // Template reads status(). onSignalMessage(status: string) { this.status.set(status); } // Template uses status$ | async. Bind once if the source is cold. // For an existing plain field: onPlainMessage(status: string) { this.plainStatus = status; this.cdr.markForCheck(); } A stable Observable input can emit repeatedly and update the child through AsyncPipe. The pipe’s notification comes from the emission, while a normal bound input update comes from a changed input value."
+  },
+  {
+    "page": "Angular Change Detection and OnPush",
+    "path": "/learn/angular/change-detection/docs",
+    "anchor": "zoneless",
+    "title": "Zone.js and zoneless scheduling",
+    "text": "Zone.js traditionally patches async APIs and gives Angular scheduling cues. Zoneless Angular schedules from framework notifications such as bound events, signal writes seen by views, AsyncPipe, and markForCheck(). The lab uses the app’s zoneless configuration. Its three callback actions send the notification after the initiating click, so the click itself does not account for the resulting child state. A callback that changes only a plain field can leave a zoneless UI stale. Adding an eager strategy alone gives no scheduling notification. For programmatic reactive form writes, bridge form streams to the template or explicitly request a check if the update needs one."
+  },
+  {
+    "page": "Angular Change Detection and OnPush",
+    "path": "/learn/angular/change-detection/docs",
+    "anchor": "debugging",
+    "title": "Debugging and performance",
+    "text": "Confirm that the producer ran and that the observable emitted or signal changed. Check for swallowed errors and same-reference writes. Identify the specific consumer. Check whether the view reads the signal, uses AsyncPipe, receives a new input reference, or is explicitly marked. Inspect ancestors and detached views. A change in one branch does not make clean siblings eligible. Use Angular DevTools to profile refreshes. Avoid expensive template methods and repeated cold subscriptions. The lab’s template probe is instrumentation, and production templates should avoid side effects during evaluation. In regression tests, exercise the real event or async notification and wait for Angular to stabilize. Forcing fixture.detectChanges() can hide a missing notification."
+  },
+  {
+    "page": "Angular Change Detection and OnPush",
+    "path": "/learn/angular/change-detection/docs",
+    "anchor": "drills",
+    "title": "Coding-game drills",
+    "text": "Predict the stale sibling Both children show zero visits. The parent mutates the shared profile to one visit, then you click inside the OnPush child. Predict both screens after each action. Answer The Eager view shows one on the parent event, while the clean OnPush view can still show zero. The child click makes OnPush eligible and it reads the same shared object’s current property. Fix a zoneless socket callback A socket callback writes a plain field and the template stays stale. Show two fixes and explain why each schedules a refresh. Answer Write to a signal that the template reads, or write the field and call markForCheck(). Both supply Angular a notification. Clean up the socket subscription on destroy. Render a stable Observable input with OnPush A parent passes the same Observable object for the component’s lifetime. Implement a child that reflects each emission and unsubscribes on teardown. Answer Expose the Observable input and use AsyncPipe in the template. It tracks the subscription and marks the child for check when emissions arrive. Diagnose a test that hides a stale view A test manually calls fixture.detectChanges() after a third-party callback and passes. Production remains stale. What should the test exercise instead? Answer Wait for scheduled work with fixture.whenStable() after triggering the real callback, and assert on the rendered output. Add a template signal update or explicit mark to the implementation so the test matches production behavior."
+  },
+  {
+    "page": "Angular Change Detection and OnPush",
+    "path": "/learn/angular/change-detection/docs",
+    "anchor": "references",
+    "title": "References",
+    "text": "Angular component strategies Skipping component subtrees Zoneless Angular AsyncPipe API and ChangeDetectorRef API Open Change Detection Lab Angular migration guide"
+  },
+  {
     "page": "Angular 15 → 22 migration",
     "path": "/reference/angular-migration",
     "anchor": "",

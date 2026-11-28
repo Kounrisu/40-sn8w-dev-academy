@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.85rem;
+  margin-block: 0.65rem 1rem;
+}
+dd {
+  margin: 0;
+  font-weight: 750;
+}
+dt,
+dd {
+  padding-block: 0.25rem;
+  border-top: 1px solid var(--border);
+}

@@ -1,0 +1,28 @@
+.controls h3:not(:first-child),
+.reset,
+.tree,
+.journal {
+  margin-top: 0.9rem;
+}
+.branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.8rem;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 2px solid var(--border);
+}
+.check-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  list-style: none;
+  padding: 0;
+}
+.check-results li {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+.journal [role='status'] p {
+  margin-bottom: 0.35rem;
+}

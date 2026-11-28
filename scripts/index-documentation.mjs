@@ -20,6 +20,11 @@ const pages = [
   ],
   ['angular-signals/documentation.html', '/learn/angular/signals/docs', 'Angular Signals'],
   [
+    'angular-change-detection/documentation.html',
+    '/learn/angular/change-detection/docs',
+    'Angular Change Detection and OnPush',
+  ],
+  [
     'assessment-reference/angular.html',
     '/reference/angular-migration',
     'Angular 15 → 22 migration',

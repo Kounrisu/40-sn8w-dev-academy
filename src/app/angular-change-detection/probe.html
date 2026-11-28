@@ -1,0 +1,17 @@
+<section class="panel" [attr.aria-label]="strategy + ' child view'">
+  <h3>{{ templateMarker() }}</h3>
+  <p class="muted">{{ strategyLabel }}</p>
+  <dl>
+    <dt>Rendered input visits</dt>
+    <dd>{{ profile().visits }}</dd>
+    <dt>Rendered template signal</dt>
+    <dd>{{ templateSignal() }}</dd>
+    <dt>Rendered AsyncPipe value</dt>
+    <dd>{{ stream | async }}</dd>
+    <dt>Rendered plain field</dt>
+    <dd>{{ plain }}</dd>
+    <dt>Rendered local clicks</dt>
+    <dd>{{ localClicks }}</dd>
+  </dl>
+  <button type="button" (click)="localEvent()">Trigger {{ strategy }} child event</button>
+</section>

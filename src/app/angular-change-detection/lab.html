@@ -1,0 +1,71 @@
+<section aria-labelledby="detection-lab">
+  <h2 id="detection-lab">Interactive change detection lab</h2>
+  <p>
+    Both child components receive the same input object. Their values come from real Angular
+    templates. Start by mutating the input, then replace it to see the difference.
+  </p>
+
+  <div class="panel controls">
+    <h3>Parent view</h3>
+    <div class="actions" role="group" aria-label="Parent input actions">
+      <button type="button" (click)="parentEvent()">Trigger parent event</button>
+      <button type="button" class="primary" (click)="updateInput(false)">
+        Mutate shared input
+      </button>
+      <button type="button" (click)="updateInput(true)">Replace input object</button>
+    </div>
+    <h3>Updates from an asynchronous callback</h3>
+    <div class="actions" role="group" aria-label="OnPush notifications">
+      <button type="button" (click)="external('signal')">{{ externalActions.signal.label }}</button>
+      <button type="button" (click)="external('async')">{{ externalActions.async.label }}</button>
+      <button type="button" (click)="external('mark')">{{ externalActions.mark.label }}</button>
+    </div>
+    <button class="reset" type="button" (click)="reset()">Reset lab</button>
+  </div>
+
+  <section class="tree" aria-labelledby="tree-title">
+    <h3 id="tree-title">Live component tree</h3>
+    <p class="muted">
+      The parent has two sibling views. Compare their rendered values with the latest check below.
+    </p>
+    <div class="branches">
+      <app-eager-probe [profile]="profile()" />
+      <app-on-push-probe [profile]="profile()" />
+    </div>
+  </section>
+
+  <section class="panel journal" aria-labelledby="journal-title">
+    <h3 id="journal-title">Check history</h3>
+    <p class="muted">
+      A view appears when its template ran during the recorded render. This measures template
+      execution, not the number of DOM writes.
+    </p>
+    <div role="status">
+      @if (journal()[0]; as latest) {
+        <p>
+          <strong>{{ latest.action }}</strong>
+        </p>
+        <p>{{ latest.reason }}</p>
+        <ul class="check-results">
+          <li>Eager: {{ latest.views.includes('Eager') ? 'Checked' : 'Skipped' }}</li>
+          <li>OnPush: {{ latest.views.includes('OnPush') ? 'Checked' : 'Skipped' }}</li>
+        </ul>
+      } @else {
+        <p>Run an action to record a check.</p>
+      }
+    </div>
+    @if (journal().length > 1) {
+      <details>
+        <summary>Earlier checks</summary>
+        <ol>
+          @for (entry of journal().slice(1); track entry.id) {
+            <li>
+              {{ entry.action }} · {{ entry.views.join(', ') || 'No child templates checked' }}
+            </li>
+          }
+        </ol>
+      </details>
+    }
+  </section>
+</section>
+<app-practice [questions]="questions" (mastered)="mastered()" />
