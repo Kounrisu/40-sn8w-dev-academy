@@ -6,6 +6,10 @@ const path = '/learn/rxjs/subjects';
 test('compares live marbles, manual controls, and assessment resources', async ({ page }) => {
   await page.goto(path + '/lab');
   const next = page.getByRole('button', { name: 'Next step' });
+  const scenario = page.getByRole('combobox', { name: 'Scenario', exact: true });
+  await expect(scenario).toHaveValue('0');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(page.locator('.step-note')).toContainText('Step 0 of 8');
   const row = (name: string, id: string) =>
     page
       .getByRole('region', { name, exact: true })
@@ -22,7 +26,8 @@ test('compares live marbles, manual controls, and assessment resources', async (
   await expect(row('Subject', 'C').locator('.marble')).toHaveText(['Complete']);
   await page.getByRole('button', { name: 'Previous step' }).click();
   await expect(row('AsyncSubject', 'C')).toHaveCount(0);
-  await page.getByLabel('Scenario').selectOption('-1');
+  await scenario.selectOption('-1');
+  await expect(page.locator('.step-note')).toContainText('Step 0 of 0');
   await page.getByRole('button', { name: 'Subscribe', exact: true }).click();
   await page.getByLabel('Value', { exact: true }).fill('25');
   await page.getByRole('button', { name: 'Emit value' }).click();

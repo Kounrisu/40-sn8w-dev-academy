@@ -10,9 +10,11 @@
         >Scenario
         <select #scenarioSelect (change)="scenario(+scenarioSelect.value)">
           @for (example of scenarios; track example.title) {
-            <option [value]="$index">{{ example.title }}</option>
+            <option [value]="$index" [selected]="scenarioIndex() === $index">
+              {{ example.title }}
+            </option>
           }
-          <option value="-1">Free exploration</option>
+          <option value="-1" [selected]="scenarioIndex() === -1">Free exploration</option>
         </select>
       </label>
       <label
@@ -51,7 +53,7 @@
       >
         Next step
       </button>
-      <button type="button" (click)="scenario(+scenarioSelect.value)">Reset</button>
+      <button type="button" (click)="scenario(scenarioIndex())">Reset</button>
     </div>
     <div class="step-note" role="status">
       <strong>Step {{ position() }} of {{ actions().length }}</strong>

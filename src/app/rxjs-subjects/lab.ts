@@ -8,6 +8,7 @@ import { Action, actionLabel, observers, scenarios, traceSubjects } from './trac
 
 @Component({ imports: [Practice], templateUrl: './lab.html', styleUrl: './lab.scss' })
 export class Lab {
+  protected readonly scenarioIndex = signal(0);
   protected readonly actions = signal<readonly Action[]>(scenarios[0].actions);
   protected readonly position = signal(0);
   protected readonly playing = signal(false);
@@ -40,6 +41,7 @@ export class Lab {
 
   protected scenario(index: number): void {
     this.seek(0);
+    this.scenarioIndex.set(index);
     this.actions.set(scenarios[index]?.actions ?? []);
   }
 
